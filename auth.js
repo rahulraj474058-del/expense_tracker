@@ -42,9 +42,11 @@ function setMethod(nextMethod) {
   phoneMethod.classList.toggle("active", method === "phone");
   emailMethod.setAttribute("aria-selected", String(method === "email"));
   phoneMethod.setAttribute("aria-selected", String(method === "phone"));
-  authSubmit.textContent = method === "phone" ? "Send OTP" : (mode === "login" ? "Sign in" : "Create account");
+  authSubmit.textContent = method === "phone" ? "SMS setup required" : (mode === "login" ? "Sign in" : "Create account");
+  authSubmit.disabled = method === "phone";
+  authToggle.hidden = method !== "email";
   $("auth-resend").hidden = method !== "email" || mode !== "login";
-  message("");
+  message(method === "phone" ? "Mobile OTP login is not active yet. Please use Email login for now." : "");
 }
 
 emailMethod.addEventListener("click", () => setMethod("email"));
@@ -72,6 +74,7 @@ if (!cloudConfigured) {
     authSubmit.disabled = true;
     try {
       if (method === "phone") {
+        throw new Error("Mobile OTP login is not active yet. Please use Email login for now.");
         const phone = $("auth-phone").value.trim();
         if (!phone) throw new Error("Enter your mobile number with country code, e.g. +91.");
         if (!otpSent) {
