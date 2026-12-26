@@ -21,9 +21,21 @@
       <p class="eyebrow">PRIVATE PERSONAL FINANCE</p>
       <h1 id="auth-title">Welcome back</h1>
       <p id="auth-subtitle" class="auth-subtitle">Sign in to securely access your expenses.</p>
+      <div class="auth-methods" role="tablist" aria-label="Sign-in method">
+        <button id="email-method" class="auth-method active" type="button" role="tab" aria-selected="true">Email</button>
+        <button id="phone-method" class="auth-method" type="button" role="tab" aria-selected="false">Mobile number</button>
+      </div>
       <form id="auth-form">
-        <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
-        <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+        <div id="email-fields">
+          <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
+          <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+        </div>
+        <div id="phone-fields" hidden>
+          <label for="auth-phone">Mobile number</label><input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210">
+          <div id="otp-fields" hidden>
+            <label for="auth-otp">6-digit OTP</label><input id="auth-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter SMS code">
+          </div>
+        </div>
         <button id="auth-submit" class="primary-button full-button" type="submit">Sign in</button>
       </form>
       <button id="auth-toggle" class="auth-toggle" type="button">New here? Create an account</button>
