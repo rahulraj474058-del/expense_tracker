@@ -93,3 +93,85 @@ body[data-theme="dark"] .budget-input-row input,body[data-theme="dark"] .seconda
 body:not(.authenticated) .app-shell{display:none}
 .auth-screen[hidden]{display:none}
 @media(max-width:650px){.auth-card{padding:25px}.topbar-right{gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-email{display:none}}
+
+
+/* Refined, consistently centered cloud sign-in screen */
+#auth-screen.auth-screen{
+  display:grid;
+  place-items:center;
+  min-height:100svh;
+  width:100%;
+  padding:clamp(16px,4vw,36px);
+  box-sizing:border-box;
+}
+#auth-screen .auth-card{
+  display:block;
+  width:min(100%,440px);
+  margin:0 auto;
+  padding:clamp(24px,5vw,38px);
+  border:1px solid #e8eaf1;
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 22px 70px rgba(37,42,75,.12);
+}
+#auth-screen .auth-brand{margin:0 0 30px}
+#auth-screen #auth-form{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  width:100%;
+  margin:0;
+}
+#auth-screen #auth-form label{
+  display:block;
+  width:100%;
+  margin:15px 0 7px;
+  text-align:left;
+  line-height:1.4;
+}
+#auth-screen #auth-form input{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  margin:0;
+  padding:12px 14px;
+  box-sizing:border-box;
+  border:1px solid #dfe3ec;
+  border-radius:10px;
+  background:#fbfcff;
+  font-size:14px;
+}
+#auth-screen #auth-form input:focus{
+  outline:none;
+  border-color:var(--purple);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--purple) 14%,transparent);
+}
+#auth-screen #auth-submit{
+  display:block;
+  width:100%;
+  min-height:46px;
+  margin:22px 0 0;
+  border-radius:10px;
+  font-size:13px;
+}
+#auth-screen #auth-toggle{
+  width:100%;
+  margin:18px auto 0;
+  text-align:center;
+  line-height:1.5;
+}
+#auth-screen .auth-message{overflow-wrap:anywhere}
+#auth-screen .auth-message:empty{display:none}
+@media(max-width:480px){
+  #auth-screen.auth-screen{padding:16px}
+  #auth-screen .auth-card{border-radius:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #auth-screen .auth-card{animation:auth-card-enter .35s ease-out both}
+  @keyframes auth-card-enter{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+}
