@@ -81,7 +81,7 @@ function validate(values) {
   clearErrors(); let valid=true;
   if(!values.title.trim()){ $("title-error").textContent="Please enter an expense name."; valid=false; }
   if(!Number.isFinite(Number(values.amount))||Number(values.amount)<=0||Number(values.amount)>10000000){ $("amount-error").textContent="Enter an amount greater than ₹0 and up to ₹1 crore."; valid=false; }
-  if(!values.date||!/^\d{4}-\d{2}-\\d{2}$/.test(values.date)){ $("date-error").textContent="Choose a valid date."; valid=false; }
+  if(!values.date||!/^\d{4}-\d{2}-\d{2}$/.test(values.date)){ $("date-error").textContent="Choose a valid date."; valid=false; }
   else if(values.date>todayISO()){ $("date-error").textContent="Future dates are not allowed."; valid=false; }
   if(!CATEGORIES.includes(values.category)){ $("category-error").textContent="Choose a category."; valid=false; }
   return valid;
