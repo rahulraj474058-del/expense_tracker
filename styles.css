@@ -216,3 +216,43 @@ body:not(.authenticated) .app-shell{display:none}
 .soon-label{display:inline-block;margin-left:4px;padding:2px 6px;border-radius:20px;background:#eceafd;color:#6558d3;font-size:9px;font-weight:800;vertical-align:1px}
 .phone-status{margin:10px 0 0;padding:11px 12px;border:1px solid #e6e3fb;border-radius:10px;background:#f7f6ff;color:#68628b;font-size:11px;line-height:1.55}
 #auth-screen #auth-submit:disabled{opacity:.62;cursor:not-allowed;box-shadow:none}
+
+
+/* PocketTrack auth and theme polish */
+#auth-screen.auth-screen{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(104,88,220,.24),transparent 36%),
+    radial-gradient(ellipse at 92% 88%,rgba(38,181,151,.18),transparent 34%),
+    linear-gradient(135deg,#f5f6ff 0%,#eef2fb 52%,#f8faff 100%);
+}
+#auth-screen .auth-card{
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 30px 90px rgba(42,49,91,.18);
+}
+#auth-screen .auth-toggle{transition:color .2s ease,transform .2s ease}
+#auth-screen .auth-toggle:hover{color:var(--purple-dark);transform:translateY(-1px)}
+#auth-screen #recovery-form[hidden]{display:none!important}
+#auth-screen #recovery-form label{display:block;margin:16px 0 7px;font-size:12px;font-weight:700}
+#auth-screen #recovery-form input{width:100%;min-height:46px;padding:12px 14px;border:1px solid #dfe3ec;border-radius:10px;background:#fbfcff}
+#auth-screen #recovery-form .primary-button{width:100%;min-height:46px;margin-top:18px}
+#auth-screen #auth-forgot{margin-top:9px}
+#auth-screen #auth-forgot[hidden]{display:none!important}
+body[data-theme="purple"]{--paper:#f6f2ff;--white:#fff;--ink:#29213e;--muted:#817492;--line:#e9defb;--purple:#8055d8;--purple-dark:#6840bd}
+body[data-theme="ocean"]{--paper:#eff8fc;--white:#fff;--ink:#183447;--muted:#6c8797;--line:#d9eaf2;--purple:#087eae;--purple-dark:#06658c}
+body[data-theme="purple"] .sidebar{background:#fbf9ff;border-color:var(--line)}
+body[data-theme="ocean"] .sidebar{background:#f8fcff;border-color:var(--line)}
+body[data-theme="purple"] .nav-link.active{background:#eee6fc}
+body[data-theme="ocean"] .nav-link.active{background:#e0f2f8}
+body[data-theme="purple"] .sidebar-note{background:#f3edff;border-color:#e8ddfb}
+body[data-theme="ocean"] .sidebar-note{background:#e8f5fa;border-color:#d7edf5}
+body[data-theme="dark"] .auth-card{background:#1b2638;color:#e8edf7;border-color:#303b50}
+body[data-theme="dark"] #auth-screen .auth-subtitle,
+body[data-theme="dark"] #auth-screen .auth-card label{color:#c1cad8}
+body[data-theme="dark"] #auth-screen input{background:#111827;color:#e8edf7;border-color:#3b4860}
+body[data-theme="dark"] #auth-screen .auth-methods{background:#111827}
+body[data-theme="dark"] #auth-screen .auth-method.active{background:#303b50;color:#fff}
+body[data-theme="dark"] #auth-screen .phone-status{background:#202d42;color:#c1cad8;border-color:#3b4860}
+body[data-theme="dark"] .budget-input-row input{background:var(--white);color:var(--ink)}
+#theme-select{min-width:104px;cursor:pointer}
+@media(max-width:650px){#auth-screen .auth-card{max-width:440px}}
