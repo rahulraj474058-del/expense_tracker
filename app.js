@@ -144,4 +144,16 @@ $("today-label").textContent=new Date().toLocaleDateString("en-IN",{weekday:"lon
 monthFilter.value=monthISO(); $("expense-date").value=todayISO();
 CATEGORIES.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;categoryFilter.append(option);});
 $("cancel-edit").style.display="none";
+const themeSelect = $("theme-select");
+const savedTheme = (() => { try { return localStorage.getItem("pockettrack-theme") || "light"; } catch { return "light"; } })();
+function applyTheme(theme) {
+  const allowed = ["light","dark","purple","ocean"];
+  const selected = allowed.includes(theme) ? theme : "light";
+  document.body.dataset.theme = selected;
+  themeSelect.value = selected;
+  try { localStorage.setItem("pockettrack-theme", selected); } catch {}
+}
+themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+applyTheme(savedTheme);
+
 render(); loadApiStatus();
