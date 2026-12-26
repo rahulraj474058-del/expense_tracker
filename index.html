@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A polished, local-first personal expense tracker with monthly budgets, analytics and CSV export.">
+  <title>PocketTrack — Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#"><span class="brand-mark">P</span><span>PocketTrack</span></a>
+      <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
+      <form id="auth-form">
+        <label for="auth-email">Email address</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+        <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
+      <p class="auth-privacy">Your account and expenses are protected by Supabase authentication.</p>
+    </div>
+  </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="PocketTrack home"><span class="brand-mark">P</span><span>PocketTrack</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#dashboard"><span>▦</span> Overview</a>
+      <a class="nav-link" href="#expenses"><span>↕</span> Transactions</a>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <strong>Small steps add up.</strong>
+        <p>Keep an eye on your daily spending and make every rupee count.</p>
+      </div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Your data is saved on this device</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
+        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="avatar">PT</div></div>
+      </header>
+
+      <section id="dashboard" class="dashboard-section">
+        <div class="section-heading"><div><h2>Your dashboard</h2><p>A clear picture of where your money goes.</p></div>
+          <label class="month-control">Month <input type="month" id="month-filter"></label>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card primary-stat"><div class="stat-top"><span>Total this month</span><span class="stat-symbol">₹</span></div><strong id="month-total">₹0</strong><small id="month-count">0 transactions this month</small><div class="stat-accent"></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Today's spending</span><span class="stat-icon">◷</span></div><strong id="today-total">₹0</strong><small>Across all categories</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Daily average</span><span class="stat-icon">⌁</span></div><strong id="daily-average">₹0</strong><small>Based on days elapsed this month</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Top category</span><span class="stat-icon">↗</span></div><strong class="top-category" id="top-category">—</strong><small id="top-category-total">No spending yet</small></article>
+        </div>
+
+
+        <article class="panel budget-panel" aria-labelledby="budget-title">
+          <div class="budget-copy">
+            <div class="panel-heading"><div><h3 id="budget-title">Monthly budget</h3><p>Set a spending limit and keep your month on track.</p></div><span class="budget-icon">₹</span></div>
+            <div class="budget-numbers"><strong id="budget-spent">₹0</strong><span id="budget-remaining">Set a monthly limit</span></div>
+            <div class="budget-track"><div id="budget-progress" class="budget-fill"></div></div>
+            <p class="budget-caption" id="budget-caption">Your budget progress will appear here.</p>
+          </div>
+          <form id="budget-form" class="budget-form">
+            <label for="budget-amount">Monthly limit (₹)</label>
+            <div class="budget-input-row"><input id="budget-amount" type="number" min="1" max="100000000" step="1" placeholder="e.g. 15000" required><button class="primary-button" type="submit">Save budget</button></div>
+            <p class="budget-hint">Your budget is saved privately in this browser.</p>
+          </form>
+        </article>
+
+        <div class="content-grid">
+          <article class="panel category-panel"><div class="panel-heading"><div><h3>Spending by category</h3><p>Monthly breakdown</p></div><span class="subtle-tag">THIS MONTH</span></div><div id="category-summary" class="category-summary"><div class="empty-state compact">Add an expense to see your breakdown.</div></div></article>
+          
+        </div>
+      </section>
+
+      <section class="transactions-section" id="expenses">
+        <div class="section-heading transaction-heading"><div><h2>Transactions</h2><p>Manage your everyday expenses.</p></div><div class="heading-actions"><button class="secondary-button" id="export-csv-btn" type="button">↓ Export CSV</button><button class="primary-button" id="new-expense-btn" type="button"><span>＋</span> Add expense</button></div></div>
+        <div class="transactions-layout">
+          <article class="panel expense-list-panel">
+            <div class="list-toolbar"><div><h3>Recent expenses</h3><p id="visible-count">0 entries</p></div><div class="filters"><input id="search-input" type="search" placeholder="Search expenses…" aria-label="Search expenses"><select id="category-filter" aria-label="Filter by category"><option value="all">All categories</option></select></div></div>
+            <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div>
+          </article>
+
+          <aside class="panel form-panel" id="form-panel">
+            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
+            <form id="expense-form" novalidate>
+              <input type="hidden" id="expense-id">
+              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
+              <div class="field-error" id="title-error"></div>
+              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
+                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
+              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
+              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
+              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
+              <p class="form-hint">Your entries are stored in this browser using Local Storage.</p>
+            </form>
+          </aside>
+        </div>
+      </section>
+      <footer class="page-footer">Made for mindful spending <span>•</span> PocketTrack</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

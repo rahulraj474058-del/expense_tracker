@@ -1,0 +1,108 @@
+import { supabase, SUPABASE_URL } from "./supabase.js";
+
+const SITE_URL = "https://rahulraj474058-del.github.io/expense_tracker/";
+let mode = "login";
+let activeUserId = null;
+
+function showMessage(message, isError = false) {
+  const node = document.getElementById("auth-message");
+  node.textContent = message;
+  node.classList.toggle("error", isError);
+}
+function setMode(nextMode) {
+  mode = nextMode;
+  document.getElementById("auth-title").textContent = mode === "login" ? "Welcome back" : "Create your account";
+  document.getElementById("auth-subtitle").textContent = mode === "login"
+    ? "Sign in to securely access your expenses."
+    : "Create an account to keep your expenses synced.";
+  document.getElementById("auth-submit").textContent = mode === "login" ? "Sign in" : "Create account";
+  document.getElementById("auth-switch").textContent = mode === "login"
+    ? "New to PocketTrack? Create an account"
+    : "Already have an account? Sign in";
+  document.getElementById("auth-password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  showMessage("");
+}
+function showApp(user) {
+  activeUserId = user?.id || null;
+  document.getElementById("auth-screen").hidden = true;
+  document.querySelector(".app-shell").classList.add("authenticated");
+  const email = user?.email || "PT";
+  document.querySelector(".avatar").textContent = email.slice(0, 2).toUpperCase();
+}
+function showAuth() {
+  activeUserId = null;
+  document.querySelector(".app-shell").classList.remove("authenticated");
+  document.getElementById("auth-screen").hidden = false;
+  setMode("login");
+}
+
+export function initAuth({ onLogin, onLogout }) {
+  document.getElementById("auth-switch").addEventListener("click", () => {
+    setMode(mode === "login" ? "signup" : "login");
+  });
+
+  document.getElementById("auth-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const submit = document.getElementById("auth-submit");
+    submit.disabled = true;
+    showMessage(mode === "login" ? "Signing in…" : "Creating your account…");
+    try {
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: SITE_URL }
+        });
+        if (error) throw error;
+        if (data.session) {
+          showMessage("Account created. Opening PocketTrack…");
+        } else {
+          showMessage("Account created. Check your email and click the confirmation link, then return to PocketTrack.");
+          setMode("login");
+          showMessage("Confirmation email sent. Verify your email, then sign in.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showMessage("Signed in successfully.");
+      }
+    } catch (error) {
+      showMessage(error.message || "Authentication failed. Please try again.", true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  document.getElementById("signout-btn").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) { showMessage(error.message, true); return; }
+    showAuth();
+    await onLogout?.();
+  });
+
+  supabase.auth.onAuthStateChange(async (_event, session) => {
+    const user = session?.user || null;
+    if (user && user.id !== activeUserId) {
+      showApp(user);
+      try { await onLogin?.(user); }
+      catch (error) { showMessage("Signed in, but cloud data could not load: " + error.message, true); }
+    } else if (!user && activeUserId) {
+      showAuth();
+      await onLogout?.();
+    }
+  });
+
+  supabase.auth.getSession().then(async ({ data, error }) => {
+    if (error) { showMessage(error.message, true); return; }
+    const user = data.session?.user || null;
+    if (user && user.id !== activeUserId) {
+      showApp(user);
+      try { await onLogin?.(user); }
+      catch (loadError) { showMessage("Cloud data could not load: " + loadError.message, true); }
+    } else if (!user) {
+      showAuth();
+    }
+  });
+}
