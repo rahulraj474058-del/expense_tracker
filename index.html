@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n  <meta name="theme-color" content="#6558d3">\n  <link rel="manifest" href="manifest.json">
   <meta name="description" content="A polished, local-first personal expense tracker with monthly budgets, analytics and CSV export.">
   <title>PocketTrack — Expense Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js"></script>\n  <script type="module" src="auth.js"></script>
 </head>
 <body>
-  <div class="app-shell">
+  <section id="auth-screen" class="auth-screen">\n    <div class="auth-card">\n      <div class="auth-brand"><span class="brand-mark">P</span> PocketTrack</div>\n      <p class="eyebrow">PRIVATE PERSONAL FINANCE</p>\n      <h1 id="auth-title">Welcome back</h1>\n      <p id="auth-subtitle" class="auth-subtitle">Sign in to securely access your expenses.</p>\n      <form id="auth-form">\n        <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">\n        <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">\n        <button id="auth-submit" class="primary-button full-button" type="submit">Sign in</button>\n      </form>\n      <button id="auth-toggle" class="auth-toggle" type="button">New here? Create an account</button>\n      <p id="auth-message" class="auth-message" role="status"></p>\n    </div>\n  </section>\n  <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="PocketTrack home"><span class="brand-mark">P</span><span>PocketTrack</span></a>
       <div class="side-label">WORKSPACE</div>
@@ -23,13 +23,13 @@
         <strong>Small steps add up.</strong>
         <p>Keep an eye on your daily spending and make every rupee count.</p>
       </div>
-      <div class="sidebar-footer"><span class="status-dot"></span> Your data is saved on this device</div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Your data is private to your account</div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
-        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Local storage active</span><div class="avatar">PT</div></div>
+        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><span id="account-email" class="account-email"></span><button id="signout-btn" class="secondary-button" type="button">Sign out</button><div class="avatar">PT</div></div>
       </header>
 
       <section id="dashboard" class="dashboard-section">
