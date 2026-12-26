@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A simple, local-first daily expense tracker with dashboard and API demo.">
+  <meta name="description" content="A polished, local-first personal expense tracker with monthly budgets, analytics and CSV export.">
   <title>PocketTrack — Expense Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,21 @@
           <article class="stat-card"><div class="stat-top"><span>Top category</span><span class="stat-icon">↗</span></div><strong class="top-category" id="top-category">—</strong><small id="top-category-total">No spending yet</small></article>
         </div>
 
+
+        <article class="panel budget-panel" aria-labelledby="budget-title">
+          <div class="budget-copy">
+            <div class="panel-heading"><div><h3 id="budget-title">Monthly budget</h3><p>Set a spending limit and keep your month on track.</p></div><span class="budget-icon">₹</span></div>
+            <div class="budget-numbers"><strong id="budget-spent">₹0</strong><span id="budget-remaining">Set a monthly limit</span></div>
+            <div class="budget-track"><div id="budget-progress" class="budget-fill"></div></div>
+            <p class="budget-caption" id="budget-caption">Your budget progress will appear here.</p>
+          </div>
+          <form id="budget-form" class="budget-form">
+            <label for="budget-amount">Monthly limit (₹)</label>
+            <div class="budget-input-row"><input id="budget-amount" type="number" min="1" max="100000000" step="1" placeholder="e.g. 15000" required><button class="primary-button" type="submit">Save budget</button></div>
+            <p class="budget-hint">Your budget is saved privately in this browser.</p>
+          </form>
+        </article>
+
         <div class="content-grid">
           <article class="panel category-panel"><div class="panel-heading"><div><h3>Spending by category</h3><p>Monthly breakdown</p></div><span class="subtle-tag">THIS MONTH</span></div><div id="category-summary" class="category-summary"><div class="empty-state compact">Add an expense to see your breakdown.</div></div></article>
           <article class="panel api-panel"><div class="panel-heading"><div><h3>API connection</h3><p>Fetch + async/await demo</p></div><span id="api-status" class="api-badge pending">Checking…</span></div><div class="api-body"><div class="api-orb">↗</div><div><strong id="api-title">Connecting to demo API</strong><p id="api-message">Loading sample data from JSONPlaceholder…</p></div></div><button class="text-button" id="retry-api" type="button">Retry connection <span>→</span></button><p class="api-footnote">Demo API: GET, POST, PUT and DELETE. Changes are simulated by the public demo service; your actual expenses stay saved locally.</p></article>
@@ -51,7 +66,7 @@
       </section>
 
       <section class="transactions-section" id="expenses">
-        <div class="section-heading transaction-heading"><div><h2>Transactions</h2><p>Manage your everyday expenses.</p></div><button class="primary-button" id="new-expense-btn" type="button"><span>＋</span> Add expense</button></div>
+        <div class="section-heading transaction-heading"><div><h2>Transactions</h2><p>Manage your everyday expenses.</p></div><div class="heading-actions"><button class="secondary-button" id="export-csv-btn" type="button">↓ Export CSV</button><button class="primary-button" id="new-expense-btn" type="button"><span>＋</span> Add expense</button></div></div>
         <div class="transactions-layout">
           <article class="panel expense-list-panel">
             <div class="list-toolbar"><div><h3>Recent expenses</h3><p id="visible-count">0 entries</p></div><div class="filters"><input id="search-input" type="search" placeholder="Search expenses…" aria-label="Search expenses"><select id="category-filter" aria-label="Filter by category"><option value="all">All categories</option></select></div></div>
