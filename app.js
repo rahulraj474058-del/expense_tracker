@@ -1,4 +1,4 @@
-import { getExpenses, saveExpenses } from "./storage.js";
+import { getExpenses, saveExpenses } from "./storage.js";\nimport { saveCloudExpense, deleteCloudExpense, loadCloudExpenses, saveCloudBudget, loadCloudBudget } from "./cloud.js";\nlet cloudUser = null;
 import { checkApi, createRemoteExpense, updateRemoteExpense, deleteRemoteExpense } from "./api.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
@@ -191,3 +191,23 @@ themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 applyTheme(savedTheme);
 
 render();
+
+window.addEventListener("pockettrack:session", async event => {
+  cloudUser = event.detail.session.user;
+  try {
+    expenses = await loadCloudExpenses(cloudUser.id);
+    saveExpenses(expenses);
+    render();
+    const cloudBudget = await loadCloudBudget(monthFilter.value, cloudUser.id);
+    if (cloudBudget > 0) localStorage.setItem("pockettrack-budget-" + monthFilter.value, String(cloudBudget));
+    renderBudget();
+    showToast("Your private cloud data is ready.");
+  } catch (error) {
+    showToast("Could not load cloud data: " + error.message, true);
+  }
+});
+window.addEventListener("pockettrack:signedout", () => {
+  cloudUser = null;
+  expenses = [];
+  render();
+});
