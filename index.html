@@ -12,6 +12,24 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#"><span class="brand-mark">P</span><span>PocketTrack</span></a>
+      <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
+      <form id="auth-form">
+        <label for="auth-email">Email address</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+        <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
+      <p class="auth-privacy">Your account and expenses are protected by Supabase authentication.</p>
+    </div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="PocketTrack home"><span class="brand-mark">P</span><span>PocketTrack</span></a>
@@ -29,7 +47,7 @@
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
-        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Local storage active</span><div class="avatar">PT</div></div>
+        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="avatar">PT</div></div>
       </header>
 
       <section id="dashboard" class="dashboard-section">
