@@ -178,3 +178,36 @@ body:not(.authenticated) .app-shell{display:none}
 
 /* Keep the auth card hidden after successful sign-in; hidden must beat grid display. */
 #auth-screen.auth-screen[hidden]{display:none!important}
+
+
+/* PocketTrack updated auth experience */
+#auth-screen.auth-screen{
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(115,98,230,.19),transparent 38%),
+    radial-gradient(ellipse at 88% 82%,rgba(36,177,151,.12),transparent 34%),
+    linear-gradient(135deg,#f7f8ff,#f4f7fb);
+}
+#auth-screen .auth-card{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 28px 90px rgba(49,53,105,.16);
+}
+#auth-screen .auth-card:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:5px;
+  background:linear-gradient(90deg,#6558d3,#8e7cf4,#36b89a);
+}
+.auth-methods{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:0 0 16px;background:#f1f2f8;border-radius:12px}
+.auth-method{border:0;border-radius:9px;padding:10px 8px;background:transparent;color:#778197;font-size:12px;font-weight:700}
+.auth-method.active{background:#fff;color:#5144bd;box-shadow:0 2px 8px rgba(30,40,70,.08)}
+#auth-screen #phone-fields[hidden],#auth-screen #email-fields[hidden],#auth-screen #otp-fields[hidden],#auth-screen #auth-resend[hidden]{display:none!important}
+#auth-screen #auth-toggle{margin-top:18px}
+#auth-screen #auth-resend{margin-top:10px;font-size:11px;color:#8791a4}
+#auth-screen .auth-message{min-height:18px}
+@media(prefers-reduced-motion:no-preference){
+  #auth-screen .auth-method{transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+  #auth-screen .auth-method:hover{color:#5144bd}
+}
