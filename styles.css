@@ -78,6 +78,7 @@ body[data-theme="dark"] .budget-input-row input,body[data-theme="dark"] .seconda
 
 
 /* PocketTrack authentication */
+.app-shell{display:none}
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top left,#eeecff 0,transparent 38%),var(--paper)}
 .auth-screen[hidden]{display:none}
 .auth-card{width:min(100%,420px);background:var(--white);border:1px solid var(--line);border-radius:18px;padding:34px;box-shadow:0 18px 55px rgba(34,46,68,.09)}
