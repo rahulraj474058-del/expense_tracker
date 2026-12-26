@@ -1,5 +1,4 @@
 import { getExpenses, saveExpenses } from "./storage.js";\nimport { saveCloudExpense, deleteCloudExpense, loadCloudExpenses, saveCloudBudget, loadCloudBudget } from "./cloud.js";\nlet cloudUser = null;
-import { checkApi, createRemoteExpense, updateRemoteExpense, deleteRemoteExpense } from "./api.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
 let expenses = getExpenses();
@@ -111,14 +110,17 @@ function startEdit(id) {
   $("form-title").textContent="Edit expense"; $("save-expense").textContent="Update expense"; $("cancel-edit").style.display="block";
   clearErrors(); $("form-panel").scrollIntoView({behavior:"smooth",block:"center"}); $("expense-title").focus();
 }
-async function syncCreate(item) {
-  try { const remote=await createRemoteExpense(item); item.remoteId=remote.id; persist(); showToast("Expense saved and synced to demo API."); }
-  catch(error){showToast("Saved locally; API sync failed: "+error.message,true);}
-}
-async function syncUpdate(item) {
-  if(!item.remoteId){showToast("Changes saved on this device.");return;}
-  try{await updateRemoteExpense(item.remoteId,item);showToast("Expense updated and synced.");}
-  catch(error){showToast("Updated locally; API sync failed: "+error.message,true);}
+async function syncExpense(item, action="saved") {
+  if (!cloudUser) {
+    showToast("Expense " + action + " on this device.");
+    return;
+  }
+  try {
+    await saveCloudExpense(item, cloudUser.id);
+    showToast("Expense " + action + " and synced to your account.");
+  } catch (error) {
+    showToast("Expense " + action + " here, but cloud sync failed: " + error.message, true);
+  }
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -128,10 +130,10 @@ form.addEventListener("submit",async event=>{
     const index=expenses.findIndex(item=>item.id===editingId);
     if(index<0)return;
     expenses[index]={...expenses[index],...values};
-    const updated=expenses[index]; persist(); render(); resetForm(); await syncUpdate(updated);
+    const updated=expenses[index]; persist(); render(); resetForm(); await syncExpense(updated, "updated");
   } else {
     const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...values,createdAt:Date.now()};
-    expenses.push(item); persist(); render(); resetForm(); showToast("Expense added."); await syncCreate(item);
+    expenses.push(item); persist(); render(); resetForm(); await syncExpense(item, "added");
   }
 });
 $("expense-rows").addEventListener("click",async event=>{
@@ -143,8 +145,16 @@ $("expense-rows").addEventListener("click",async event=>{
     if(!confirm(`Delete “${item.title}”? This cannot be undone.`))return;
     expenses=expenses.filter(expense=>expense.id!==id); persist(); render();
     if(editingId===id)resetForm();
-    if(item.remoteId){try{await deleteRemoteExpense(item.remoteId);showToast("Expense deleted and synced.");}catch(error){showToast("Deleted locally; API sync failed: "+error.message,true);}}
-    else showToast("Expense deleted.");
+    if (cloudUser) {
+      try {
+        await deleteCloudExpense(item.id, cloudUser.id);
+        showToast("Expense deleted from your account.");
+      } catch (error) {
+        showToast("Deleted on this device, but cloud delete failed: " + error.message, true);
+      }
+    } else {
+      showToast("Expense deleted on this device.");
+    }
   }
 });
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
@@ -157,7 +167,16 @@ $("budget-form").addEventListener("submit",async event=>{
   if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
   try { localStorage.setItem("pockettrack-budget-" + monthFilter.value,String(amount)); }
   catch { showToast("Could not save your budget in this browser.",true);return; }
-  renderBudget(); showToast("Monthly budget saved.");
+  if (cloudUser) {
+    try {
+      await saveCloudBudget(monthFilter.value, amount, cloudUser.id);
+      renderBudget(); showToast("Monthly budget saved and synced to your account.");
+    } catch (error) {
+      renderBudget(); showToast("Budget saved here, but cloud sync failed: " + error.message, true);
+    }
+  } else {
+    renderBudget(); showToast("Monthly budget saved on this device.");
+  }
 });
 $("export-csv-btn").addEventListener("click",()=>{
   const query=searchInput.value.trim().toLowerCase();
