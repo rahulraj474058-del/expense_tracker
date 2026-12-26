@@ -75,7 +75,21 @@ function renderExpenses() {
     <td class="actions"><button class="icon-button" type="button" data-action="edit" data-id="${item.id}" aria-label="Edit ${safeText(item.title)}" title="Edit">✎</button><button class="icon-button delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Delete ${safeText(item.title)}" title="Delete">×</button></td>
   </tr>`).join("");
 }
-function render() { renderDashboard(); renderExpenses(); }
+function renderBudget() {
+  const month = monthFilter.value;
+  const spent = expenses.filter(item => item.date.startsWith(month)).reduce((sum,item)=>sum+Number(item.amount),0);
+  let limit = 0;
+  try { limit = Number(localStorage.getItem("pockettrack-budget-" + month)) || 0; } catch {}
+  $("budget-amount").value = limit || "";
+  $("budget-spent").textContent = formatMoney(spent);
+  const remaining = limit - spent;
+  $("budget-remaining").textContent = limit ? (remaining >= 0 ? formatMoney(remaining) + " remaining" : formatMoney(Math.abs(remaining)) + " over budget") : "Set a monthly limit";
+  const progress = limit ? Math.min(spent / limit * 100, 100) : 0;
+  $("budget-progress").style.width = progress + "%";
+  $("budget-progress").classList.toggle("over-budget", limit > 0 && spent > limit);
+  $("budget-caption").textContent = limit ? (spent > limit ? "You have crossed your monthly budget." : progress.toFixed(0) + "% of your monthly budget used.") : "Add a monthly limit to track your spending.";
+}
+function render() { renderDashboard(); renderExpenses(); renderBudget(); }
 function clearErrors() { ["title","amount","date","category"].forEach(key=>$(key+"-error").textContent=""); }
 function validate(values) {
   clearErrors(); let valid=true;
@@ -136,7 +150,28 @@ $("expense-rows").addEventListener("click",async event=>{
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
 $("close-form").addEventListener("click",()=>{resetForm();});
 $("cancel-edit").addEventListener("click",resetForm);
-monthFilter.addEventListener("change",renderDashboard);
+monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();});
+$("budget-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const amount=Number($("budget-amount").value);
+  if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
+  try { localStorage.setItem("pockettrack-budget-" + monthFilter.value,String(amount)); }
+  catch { showToast("Could not save your budget in this browser.",true);return; }
+  renderBudget(); showToast("Monthly budget saved.");
+});
+$("export-csv-btn").addEventListener("click",()=>{
+  const query=searchInput.value.trim().toLowerCase();
+  const category=categoryFilter.value;
+  const month=monthFilter.value;
+  const rows=expenses.filter(item=>item.date.startsWith(month)&&(category==="all"||item.category===category)&&`${item.title} ${item.note||""}`.toLowerCase().includes(query)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length){showToast("There are no matching expenses to export.",true);return;}
+  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const csv=[["Date","Expense","Category","Amount (INR)","Note"],...rows.map(item=>[item.date,item.title,item.category,Number(item.amount).toFixed(2),item.note||""])].map(row=>row.map(quote).join(",")).join("\r\n");
+  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);const link=document.createElement("a");
+  link.href=url;link.download="pockettrack-expenses-"+month+".csv";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+  showToast("CSV report downloaded.");
+});
 searchInput.addEventListener("input",renderExpenses);
 categoryFilter.addEventListener("change",renderExpenses);
 $("retry-api").addEventListener("click",loadApiStatus);
