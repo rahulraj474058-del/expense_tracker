@@ -174,7 +174,6 @@ $("export-csv-btn").addEventListener("click",()=>{
 });
 searchInput.addEventListener("input",renderExpenses);
 categoryFilter.addEventListener("change",renderExpenses);
-$("retry-api").addEventListener("click",loadApiStatus);
 $("today-label").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toUpperCase();
 monthFilter.value=monthISO(); $("expense-date").value=todayISO();
 CATEGORIES.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;categoryFilter.append(option);});
@@ -191,4 +190,4 @@ function applyTheme(theme) {
 themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 applyTheme(savedTheme);
 
-render(); loadApiStatus();
+render();
