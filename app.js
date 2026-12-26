@@ -195,7 +195,16 @@ render();
 window.addEventListener("pockettrack:session", async event => {
   cloudUser = event.detail.session.user;
   try {
-    expenses = await loadCloudExpenses(cloudUser.id);
+    const localBackup = getExpenses();
+    const cloudItems = await loadCloudExpenses(cloudUser.id);
+    const migratedUser = localStorage.getItem("pockettrack-migrated-user");
+    if (cloudItems.length === 0 && localBackup.length > 0 && migratedUser !== cloudUser.id) {
+      expenses = localBackup.map(item => ({ ...item, id: /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(item.id) ? item.id : crypto.randomUUID() }));
+      for (const item of expenses) await saveCloudExpense(item, cloudUser.id);
+      localStorage.setItem("pockettrack-migrated-user", cloudUser.id);
+    } else {
+      expenses = cloudItems;
+    }
     saveExpenses(expenses);
     render();
     const cloudBudget = await loadCloudBudget(monthFilter.value, cloudUser.id);
