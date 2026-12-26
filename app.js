@@ -18,7 +18,7 @@ function showToast(message, isError=false) {
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);
 }
 function persist() {
-  if (!saveExpenses(expenses)) showToast("Could not save. Browser storage may be full.",true);
+  if (!saveExpenses(expenses, currentUser?.id || "guest")) showToast("Could not save. Browser storage may be full.",true);
 }
 function setApiState(state,title,message) {
   $("api-status").className=`api-badge ${state}`;
