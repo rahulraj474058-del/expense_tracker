@@ -7,10 +7,13 @@ A responsive, local-first daily expense tracker built with HTML, CSS and vanilla
 - Form validation for required fields, positive amounts, valid dates and future-date prevention.
 - Dashboard totals: selected-month spending, today's spending, daily average and top category.
 - Category-wise spending bars and percentage breakdown.
+- Monthly budget limits with progress tracking and over-budget alerts.
+- CSV export for the selected month, including active search and category filters.
+- Light, dark, purple and ocean themes saved in the browser.
 - Search expenses and filter by category.
 - Browser persistence with `localStorage`.
 - Fetch API integration using `async`/`await`, JSON and HTTP `GET`, `POST`, `PUT`, `DELETE`.
-- Loading, success and error states for the API connection.
+- Demo API integration remains available in the source code; its dashboard panel is hidden from the user interface.
 - Responsive layout for desktop, tablet and mobile.
 
 ## Run locally
@@ -22,6 +25,9 @@ JavaScript modules need to be served over HTTP (opening `index.html` directly wi
    - Python: `python -m http.server 5500`
    - VS Code: use the **Live Server** extension.
 4. Visit `http://localhost:5500`.
+
+## Privacy and data
+Expense records, theme preferences and monthly budgets are stored in the current browser using Local Storage. CSV exports are generated on-device. The API demo panel is hidden in the interface; API demo source files are retained for learning purposes.
 
 ## API note
 The app uses [JSONPlaceholder](https://jsonplaceholder.typicode.com/) as a public demo REST API. It demonstrates:
