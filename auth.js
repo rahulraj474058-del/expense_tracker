@@ -83,3 +83,7 @@ if (!cloudConfigured) {
     else showSignedOut();
   });
 }
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Offline support unavailable:", error)));
+}
