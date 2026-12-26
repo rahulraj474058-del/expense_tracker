@@ -58,6 +58,31 @@ if (!cloudConfigured) {
     }
   });
 
+  $("auth-resend").addEventListener("click", async () => {
+    const email = $("auth-email").value.trim();
+    if (!email) {
+      message("Enter your email address first.", true);
+      $("auth-email").focus();
+      return;
+    }
+    const resendButton = $("auth-resend");
+    resendButton.disabled = true;
+    message("Sending a new confirmation email…");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: "https://rahulraj474058-del.github.io/expense_tracker/" }
+      });
+      if (error) throw error;
+      message("A new confirmation email has been requested. Check your inbox and spam folder.");
+    } catch (error) {
+      message(error.message || "Could not resend confirmation email.", true);
+    } finally {
+      resendButton.disabled = false;
+    }
+  });
+
   authToggle.addEventListener("click", () => {
     mode = mode === "login" ? "signup" : "login";
     authTitle.textContent = mode === "login" ? "Welcome back" : "Create your PocketTrack account";
