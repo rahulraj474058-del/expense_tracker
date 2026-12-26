@@ -325,3 +325,61 @@ body[data-theme="dark"] #auth-screen .login-preview{background:linear-gradient(1
 body[data-theme="dark"] #auth-screen .preview-balance strong{color:#e8edf7}
 body[data-theme="dark"] #auth-screen .preview-bars{border-color:#3b4860}
 body[data-theme="dark"] #auth-screen .auth-brand-tag{color:#a6b0c2}
+
+
+/* Analytics-inspired login background */
+#auth-screen.auth-screen{
+  position:relative;
+  isolation:isolate;
+  background-color:#10182b;
+  background-image:
+    radial-gradient(ellipse at 18% 22%,rgba(92,76,205,.42),transparent 34%),
+    radial-gradient(ellipse at 82% 78%,rgba(25,166,145,.22),transparent 32%),
+    linear-gradient(rgba(151,166,205,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(151,166,205,.075) 1px,transparent 1px),
+    linear-gradient(135deg,#111a30 0%,#17233d 52%,#101a2c 100%);
+  background-size:auto,auto,42px 42px,42px 42px,auto;
+}
+#auth-screen.auth-screen:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.62;
+  background:
+    linear-gradient(160deg,transparent 0 43%,rgba(92,111,231,.0) 43.2%,rgba(92,111,231,.45) 43.5%,transparent 44.1%),
+    linear-gradient(153deg,transparent 0 56%,rgba(44,196,164,.0) 56.2%,rgba(44,196,164,.42) 56.5%,transparent 57.1%),
+    repeating-linear-gradient(90deg,transparent 0 7.2%,rgba(92,111,231,.16) 7.25% 7.8%,transparent 7.85% 10.4%);
+  mask-image:linear-gradient(90deg,#000,transparent 78%);
+}
+#auth-screen.auth-screen:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(46vw,560px);
+  height:190px;
+  right:2%;
+  bottom:5%;
+  pointer-events:none;
+  opacity:.25;
+  background:repeating-linear-gradient(90deg,rgba(102,119,225,.8) 0 13px,transparent 13px 28px);
+  clip-path:polygon(0 78%,10% 55%,20% 66%,30% 30%,40% 48%,50% 17%,60% 39%,70% 8%,80% 28%,90% 0,100% 18%,100% 100%,0 100%);
+}
+#auth-screen .auth-intro{color:#eaf0ff}
+#auth-screen .auth-intro h2{color:#f3f5ff}
+#auth-screen .auth-intro h2 span{color:#a99cff}
+#auth-screen .intro-kicker{color:#a99cff}
+#auth-screen .intro-description{color:#b0bbd2}
+#auth-screen .intro-feature strong{color:#edf1ff}
+#auth-screen .intro-feature small{color:#aab6cd}
+#auth-screen .feature-icon{background:rgba(139,124,246,.18);color:#c1b7ff;border:1px solid rgba(170,157,255,.15)}
+#auth-screen .intro-trust{color:#aab6cd;border-color:rgba(196,207,235,.18)}
+#auth-screen .intro-trust span{color:#b7aaff}
+#auth-screen .login-preview{background:rgba(25,37,63,.78);border-color:rgba(156,169,218,.2);box-shadow:0 16px 44px rgba(0,0,0,.16);backdrop-filter:blur(10px)}
+#auth-screen .preview-top small,#auth-screen .preview-balance span,#auth-screen .preview-foot{color:#aab6cd}
+#auth-screen .preview-balance strong{color:#f0f3ff}
+#auth-screen .preview-bars{border-color:rgba(190,201,231,.17)}
+@media(max-width:760px){
+  #auth-screen.auth-screen:after{width:90vw;height:120px;right:-12%;bottom:1%;opacity:.16}
+}
