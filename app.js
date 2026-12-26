@@ -1,7 +1,9 @@
-import { getExpenses, saveExpenses } from "./storage.js";
-import { checkApi, createRemoteExpense, updateRemoteExpense, deleteRemoteExpense } from "./api.js";
+import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses } from "./storage.js";
+import { supabase } from "./supabase.js";
+import { initAuth } from "./auth.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
+let currentUser = null;
 let expenses = getExpenses();
 let editingId = null;
 let toastTimer;
@@ -111,14 +113,23 @@ function startEdit(id) {
   $("form-title").textContent="Edit expense"; $("save-expense").textContent="Update expense"; $("cancel-edit").style.display="block";
   clearErrors(); $("form-panel").scrollIntoView({behavior:"smooth",block:"center"}); $("expense-title").focus();
 }
-async function syncCreate(item) {
-  try { const remote=await createRemoteExpense(item); item.remoteId=remote.id; persist(); showToast("Expense saved and synced to demo API."); }
-  catch(error){showToast("Saved locally; API sync failed: "+error.message,true);}
+async function syncCreate() {
+  if (!currentUser) return;
+  try {
+    await syncCloudExpenses(supabase, expenses, currentUser.id);
+    showToast("Expense saved and synced to your account.");
+  } catch (error) {
+    showToast("Saved on this device; cloud sync failed: " + error.message, true);
+  }
 }
-async function syncUpdate(item) {
-  if(!item.remoteId){showToast("Changes saved on this device.");return;}
-  try{await updateRemoteExpense(item.remoteId,item);showToast("Expense updated and synced.");}
-  catch(error){showToast("Updated locally; API sync failed: "+error.message,true);}
+async function syncUpdate() {
+  if (!currentUser) return;
+  try {
+    await syncCloudExpenses(supabase, expenses, currentUser.id);
+    showToast("Your changes are synced to the cloud.");
+  } catch (error) {
+    showToast("Changes saved on this device; cloud sync failed: " + error.message, true);
+  }
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -143,7 +154,7 @@ $("expense-rows").addEventListener("click",async event=>{
     if(!confirm(`Delete “${item.title}”? This cannot be undone.`))return;
     expenses=expenses.filter(expense=>expense.id!==id); persist(); render();
     if(editingId===id)resetForm();
-    if(item.remoteId){try{await deleteRemoteExpense(item.remoteId);showToast("Expense deleted and synced.");}catch(error){showToast("Deleted locally; API sync failed: "+error.message,true);}}
+    if(currentUser){try{await syncCloudExpenses(supabase, expenses, currentUser.id);showToast("Expense deleted and synced.");}catch(error){showToast("Deleted locally; cloud sync failed: "+error.message,true);}}
     else showToast("Expense deleted.");
   }
 });
@@ -191,3 +202,29 @@ themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 applyTheme(savedTheme);
 
 render();
+
+
+// Supabase account session and per-user cloud data.
+initAuth({
+  onLogin: async user => {
+    currentUser = user;
+    let cloudItems = await loadCloudExpenses(supabase, user.id);
+    if (!cloudItems.length) {
+      // Import any expenses created before account sign-in, once, into this account.
+      const legacyItems = getExpenses("guest");
+      if (legacyItems.length) {
+        await syncCloudExpenses(supabase, legacyItems, user.id);
+        cloudItems = legacyItems;
+      }
+    }
+    expenses = cloudItems;
+    saveExpenses(expenses, user.id);
+    render();
+    showToast("Welcome to PocketTrack. Your account is connected.");
+  },
+  onLogout: async () => {
+    currentUser = null;
+    expenses = [];
+    render();
+  }
+});
