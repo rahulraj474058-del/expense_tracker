@@ -1,0 +1,8 @@
+{
+  "appId": "com.rahulraj.pockettrack",
+  "appName": "PocketTrack",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
