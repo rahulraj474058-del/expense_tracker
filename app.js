@@ -179,7 +179,7 @@ monthFilter.value=monthISO(); $("expense-date").value=todayISO();
 CATEGORIES.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;categoryFilter.append(option);});
 $("cancel-edit").style.display="none";
 const themeSelect = $("theme-select");
-const savedTheme = (() => { try { return localStorage.getItem("pockettrack-theme") || "light"; } catch { return "light"; } })();
+const savedTheme = (() => { try { return localStorage.getItem("pockettrack-theme") || "dark"; } catch { return "dark"; } })();
 function applyTheme(theme) {
   const allowed = ["light","dark","purple","ocean"];
   const selected = allowed.includes(theme) ? theme : "light";
