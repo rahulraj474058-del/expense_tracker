@@ -175,3 +175,6 @@ body:not(.authenticated) .app-shell{display:none}
     to{opacity:1;transform:translateY(0)}
   }
 }
+
+/* Keep the auth card hidden after successful sign-in; hidden must beat grid display. */
+#auth-screen.auth-screen[hidden]{display:none!important}
