@@ -23,7 +23,7 @@
       <p id="auth-subtitle" class="auth-subtitle">Sign in to securely access your expenses.</p>
       <div class="auth-methods" role="tablist" aria-label="Sign-in method">
         <button id="email-method" class="auth-method active" type="button" role="tab" aria-selected="true">Email</button>
-        <button id="phone-method" class="auth-method" type="button" role="tab" aria-selected="false">Mobile number</button>
+        <button id="phone-method" class="auth-method" type="button" role="tab" aria-selected="false">Mobile <span class="soon-label">Soon</span></button>
       </div>
       <form id="auth-form">
         <div id="email-fields">
@@ -32,6 +32,7 @@
         </div>
         <div id="phone-fields" hidden>
           <label for="auth-phone">Mobile number</label><input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210">
+          <p class="phone-status">SMS login is coming soon. Email login is available now while SMS verification is being configured.</p>
           <div id="otp-fields" hidden>
             <label for="auth-otp">6-digit OTP</label><input id="auth-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter SMS code">
           </div>
