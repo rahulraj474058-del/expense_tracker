@@ -48,3 +48,30 @@ body[data-theme="dark"] .form-panel input::placeholder,
 body[data-theme="dark"] .form-panel textarea::placeholder{color:#78869c}
 body[data-theme="dark"] .primary-stat{background:#5144bd;border-color:#5144bd}
 @media(max-width:650px){.theme-control{font-size:0;gap:0}.theme-control select{font-size:10px;padding:7px 6px}}
+
+
+/* PocketTrack premium budget and export additions */
+.heading-actions{display:flex;align-items:center;gap:9px}
+.secondary-button{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:10px 13px;border-radius:8px;font-size:11px;font-weight:700}
+.secondary-button:hover{border-color:var(--purple);color:var(--purple)}
+.budget-panel{margin-top:17px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr);gap:26px;align-items:center;background:linear-gradient(120deg,var(--white),color-mix(in srgb,var(--purple) 5%,var(--white)))}
+.budget-icon{width:34px;height:34px;border-radius:10px;background:#f0efff;color:var(--purple);display:grid;place-items:center;font-weight:800}
+.budget-numbers{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:19px 0 10px}
+.budget-numbers strong{font:800 25px Manrope;color:var(--ink)}
+.budget-numbers span{font-size:11px;color:var(--muted);text-align:right}
+.budget-track{height:10px;border-radius:20px;background:var(--line);overflow:hidden}
+.budget-fill{height:100%;width:0;background:var(--purple);border-radius:20px;transition:width .3s ease}
+.budget-fill.over-budget{background:var(--red)}
+.budget-caption,.budget-hint{font-size:10px;color:var(--muted);margin:9px 0 0}
+.budget-form{border-left:1px solid var(--line);padding-left:25px}
+.budget-form label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.budget-input-row{display:flex;gap:8px}
+.budget-input-row input{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--white);color:var(--ink);font-size:11px}
+.budget-input-row .primary-button{white-space:nowrap}
+body[data-theme="dark"] .budget-panel{background:var(--white)}
+body[data-theme="dark"] .budget-icon{background:#2b3150;color:#c3baff}
+body[data-theme="dark"] .budget-input-row input,body[data-theme="dark"] .secondary-button{background:var(--white);color:var(--ink);border-color:var(--line)}
+@media(max-width:750px){.budget-panel{grid-template-columns:1fr;gap:18px}.budget-form{border-left:0;border-top:1px solid var(--line);padding:17px 0 0}.heading-actions{gap:6px}.secondary-button,.heading-actions .primary-button{padding:9px 10px;font-size:10px}}
+@media(max-width:390px){.heading-actions{flex-direction:column;align-items:stretch}.transaction-heading{align-items:flex-start}}
+/* The demo API remains in the source code but is not shown in the interface. */
+.api-panel{display:none!important}
