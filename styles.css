@@ -4,3 +4,47 @@
 @media(max-width:900px){.sidebar{width:70px;padding:25px 12px}.brand{margin:0 0 45px;justify-content:center}.brand>span:last-child,.side-label,.nav-link:not(.active)::after,.nav-link{font-size:0}.nav-link{justify-content:center;padding:12px 5px}.nav-link span{font-size:19px}.sidebar-note,.sidebar-footer{display:none}.main-content{margin-left:70px}.transactions-layout{grid-template-columns:1fr}.form-panel{position:static;max-width:none}.form-panel form{display:grid;grid-template-columns:1fr 1fr;column-gap:13px}.form-panel form>label,.form-panel form>input,.form-panel form>select,.form-panel form>textarea,.form-panel form>.field-error,.form-panel form>.form-actions,.form-panel form>.form-hint{grid-column:span 2}.form-panel form>.form-row{grid-column:span 2}}
 @media(max-width:650px){.main-content{padding:23px 15px;margin-left:0;padding-bottom:35px}.sidebar{position:static;width:auto;height:58px;padding:10px 15px;flex-direction:row;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0;font-size:17px}.brand-mark{width:30px;height:30px}.side-label,.nav-link,.sidebar-note,.sidebar-footer{display:none}.topbar{margin-bottom:25px}.topbar h1{font-size:21px}.local-pill{font-size:0;padding:9px}.local-pill .status-dot{margin:0}.topbar-right{gap:9px}.section-heading{align-items:flex-start;gap:12px}.section-heading h2{font-size:16px}.month-control{flex-direction:column;align-items:flex-start;gap:4px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{min-height:116px}.stat-card>strong{font-size:21px}.content-grid{grid-template-columns:1fr}.transactions-section{margin-top:28px}.transaction-heading{align-items:center}.primary-button{padding:9px 11px}.list-toolbar{align-items:flex-start;gap:12px;flex-direction:column}.filters{width:100%}.filters input{flex:1;max-width:none}.filters select{max-width:145px}.form-panel form{display:block}.form-row{display:grid}.topbar-right .avatar{width:31px;height:31px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Theme selector */
+.theme-control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.theme-control select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
+body[data-theme="purple"]{--purple:#8b5cf6;--purple-dark:#7c3aed}
+body[data-theme="ocean"]{--purple:#087eae;--purple-dark:#06658c}
+body[data-theme="dark"]{--ink:#e8edf7;--muted:#a6b0c2;--line:#303b50;--paper:#111827;--white:#1b2638;--purple:#9b8cff;--purple-dark:#8372f5;--shadow:0 8px 28px rgba(0,0,0,.18);color-scheme:dark}
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .stat-card:not(.primary-stat),
+body[data-theme="dark"] .panel,
+body[data-theme="dark"] .local-pill,
+body[data-theme="dark"] .month-control input,
+body[data-theme="dark"] .filters input,
+body[data-theme="dark"] .filters select,
+body[data-theme="dark"] .form-panel input,
+body[data-theme="dark"] .form-panel select,
+body[data-theme="dark"] .form-panel textarea,
+body[data-theme="dark"] .theme-control select{background:var(--white);color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .sidebar-note,
+body[data-theme="dark"] .nav-link.active,
+body[data-theme="dark"] .stat-symbol,
+body[data-theme="dark"] .stat-icon,
+body[data-theme="dark"] .api-orb,
+body[data-theme="dark"] .expense-symbol,
+body[data-theme="dark"] .empty-icon{background:#2b3150;color:#c3baff;border-color:#3b4262}
+body[data-theme="dark"] th,
+body[data-theme="dark"] .subtle-tag,
+body[data-theme="dark"] .category-chip,
+body[data-theme="dark"] .close-form,
+body[data-theme="dark"] .cancel-button{background:#263247;color:#c1cad8;border-color:var(--line)}
+body[data-theme="dark"] td{border-color:var(--line);color:#aeb9ca}
+body[data-theme="dark"] td:first-child,
+body[data-theme="dark"] td.amount,
+body[data-theme="dark"] .stat-card>strong,
+body[data-theme="dark"] .panel-heading h3,
+body[data-theme="dark"] .list-toolbar h3,
+body[data-theme="dark"] .topbar h1,
+body[data-theme="dark"] .section-heading h2{color:var(--ink)}
+body[data-theme="dark"] .bar-track{background:#303b50}
+body[data-theme="dark"] .form-panel label{color:#c1cad8}
+body[data-theme="dark"] .form-panel input::placeholder,
+body[data-theme="dark"] .form-panel textarea::placeholder{color:#78869c}
+body[data-theme="dark"] .primary-stat{background:#5144bd;border-color:#5144bd}
+@media(max-width:650px){.theme-control{font-size:0;gap:0}.theme-control select{font-size:10px;padding:7px 6px}}
