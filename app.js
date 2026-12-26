@@ -151,7 +151,7 @@ $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").s
 $("close-form").addEventListener("click",()=>{resetForm();});
 $("cancel-edit").addEventListener("click",resetForm);
 monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();});
-$("budget-form").addEventListener("submit",event=>{
+$("budget-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const amount=Number($("budget-amount").value);
   if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
