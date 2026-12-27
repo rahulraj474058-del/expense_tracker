@@ -849,3 +849,11 @@ body[data-theme="dark"] #auth-screen #signup-confirm-field:not([hidden]) input {
   -webkit-text-fill-color:#fff !important;
   border-color:#667795 !important;
 }
+
+
+/* Footer legal navigation */
+.page-footer .footer-links{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0}
+.page-footer .footer-links a{color:#5144bd;font-size:12px;font-weight:700;text-decoration:none}
+.page-footer .footer-links a:hover{text-decoration:underline}
+.page-footer .footer-copyright,.page-footer .footer-support{font-size:12px;margin:8px 0;color:var(--text)}
+body[data-theme="dark"] .page-footer .footer-links a{color:#c7bcff}
