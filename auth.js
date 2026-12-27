@@ -1,6 +1,5 @@
 import { supabase } from "./supabase.js";
 
-const SITE_URL = "https://www.pockettrack.dpdns.org/";
 let mode = "login";
 let activeUserId = null;
 
@@ -48,7 +47,7 @@ export function initAuth({ onLogin, onLogout }) {
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: SITE_URL, queryParams: { prompt: "select_account" } }
+        options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: "select_account" } }
       });
       if (error) throw error;
       if (!data?.url) throw new Error("Google sign-in is not enabled yet. Please try email login for now.");
@@ -71,7 +70,7 @@ export function initAuth({ onLogin, onLogout }) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: SITE_URL }
+          options: { emailRedirectTo: `${window.location.origin}/` }
         });
         if (error) throw error;
         if (data.session) {
