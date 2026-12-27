@@ -1,4 +1,6 @@
-import { getExpenses, saveExpenses } from "./storage.js";\nimport { saveCloudExpense, deleteCloudExpense, loadCloudExpenses, saveCloudBudget, loadCloudBudget } from "./cloud.js";\nlet cloudUser = null;
+import { getExpenses, saveExpenses } from "./storage.js";
+import { saveCloudExpense, deleteCloudExpense, loadCloudExpenses, saveCloudBudget, loadCloudBudget } from "./cloud.js";
+let cloudUser = null;
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
 let expenses = getExpenses();
