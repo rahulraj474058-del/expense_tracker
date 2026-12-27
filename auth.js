@@ -29,7 +29,6 @@ function showSignedIn(session) {
   $("profile-email").value = session.user.email || "";
   $("profile-avatar").textContent = (accountName || session.user.email || "PT").trim().slice(0,2).toUpperCase();
   $("auth-screen").hidden = true;
-  $("account-email").textContent = session.user.email || session.user.phone || "Account";
   // signInWithPassword, onAuthStateChange and getSession can all report
   // the same session. Load the dashboard only once for each signed-in user.
   if (activeUserId === session.user.id) return;
