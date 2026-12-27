@@ -740,3 +740,66 @@ body[data-theme="dark"] #auth-screen #auth-form input#auth-email::placeholder{
   color:#c0cadd !important;
   -webkit-text-fill-color:#c0cadd !important;
 }
+
+
+/* Dashboard usability refresh: clearer typography and a prominent add-expense panel */
+.main-content { font-size: 15px; }
+.main-content p, .main-content label, .main-content input, .main-content select,
+.main-content button, .main-content td, .main-content th { font-size: 14px; }
+.topbar h1 { font-size: 26px; }
+.section-heading h2 { font-size: 23px; }
+.panel-heading h3, .list-toolbar h3 { font-size: 18px; }
+.stat-card .stat-top, .stat-card small { font-size: 13px; }
+.stat-card > strong { font-size: 29px; }
+.dashboard-expense-entry { margin: 20px 0 24px; }
+.dashboard-expense-entry .form-panel { max-width: 560px; width: 100%; }
+.dashboard-expense-entry .form-panel .panel-heading h3 { font-size: 20px; }
+.transactions-layout { grid-template-columns: minmax(0,1fr); }
+.profile-panel { margin: 0 0 22px; max-width: 680px; padding: 22px; }
+.profile-panel[hidden] { display:none !important; }
+.profile-panel form { display:grid; gap:9px; }
+.profile-panel input { width:100%; }
+.profile-hint { color:var(--muted); font-size:12px !important; margin:0 0 7px; }
+.profile-message { min-height:20px; color:var(--purple); font-weight:700; }
+#auth-screen #signup-name-field input,
+#auth-screen #signup-confirm-field input,
+#auth-screen #recovery-form input,
+.profile-panel input {
+  background:#f0f2f8; border:1.5px solid #aeb8ca; color:#172238;
+  -webkit-text-fill-color:#172238; caret-color:#5144bd;
+}
+#auth-screen #signup-name-field input:hover,
+#auth-screen #signup-confirm-field input:hover,
+#auth-screen #recovery-form input:hover,
+.profile-panel input:not([readonly]):hover { border-color:#8276d9; }
+#auth-screen #signup-name-field input:focus,
+#auth-screen #signup-confirm-field input:focus,
+#auth-screen #recovery-form input:focus,
+.profile-panel input:not([readonly]):focus {
+  outline:none; border-color:#6558d3; box-shadow:0 0 0 4px rgba(101,88,211,.16);
+}
+#auth-screen #signup-name-field[hidden],
+#auth-screen #signup-confirm-field[hidden] { display:none !important; }
+.page-footer {
+  background:linear-gradient(135deg,#fff7df,#f1ecff);
+  border:1px solid #e4d6a4; border-radius:16px; padding:18px 22px;
+  box-shadow:0 8px 24px rgba(83,67,20,.08); margin-top:28px;
+}
+.page-footer .footer-brand { font-size:13px; }
+.page-footer .footer-disclaimer { color:#3e3b31; font-size:12px; font-weight:500; }
+.page-footer .footer-disclaimer strong { color:#7b4a00; }
+.page-footer .footer-privacy { color:#5144bd; font-size:11px; font-weight:700; }
+body[data-theme="dark"] .profile-panel input {
+  background:#26344b; border-color:#667795; color:#fff; -webkit-text-fill-color:#fff;
+}
+body[data-theme="dark"] .page-footer {
+  background:linear-gradient(135deg,#302b22,#28243d); border-color:#665735;
+}
+body[data-theme="dark"] .page-footer .footer-disclaimer { color:#e5ddc8; }
+body[data-theme="dark"] .page-footer .footer-disclaimer strong { color:#ffd58a; }
+body[data-theme="dark"] .page-footer .footer-privacy { color:#c7bcff; }
+@media (max-width:760px) {
+  .dashboard-expense-entry .form-panel { max-width:none; }
+  .topbar h1 { font-size:22px; }
+  .section-heading h2 { font-size:20px; }
+}
