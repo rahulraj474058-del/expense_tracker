@@ -803,3 +803,49 @@ body[data-theme="dark"] .page-footer .footer-privacy { color:#c7bcff; }
   .topbar h1 { font-size:22px; }
   .section-heading h2 { font-size:20px; }
 }
+
+
+/* Make signup-only inputs visibly render when Create Account mode is active */
+#auth-screen #signup-name-field:not([hidden]),
+#auth-screen #signup-confirm-field:not([hidden]) {
+  display:block !important;
+  visibility:visible !important;
+  width:100% !important;
+  min-height:0 !important;
+  opacity:1 !important;
+}
+#auth-screen #signup-name-field:not([hidden]) label,
+#auth-screen #signup-confirm-field:not([hidden]) label {
+  display:block !important;
+  visibility:visible !important;
+  color:#303b50 !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  margin:15px 0 7px !important;
+  opacity:1 !important;
+}
+#auth-screen #signup-name-field:not([hidden]) input,
+#auth-screen #signup-confirm-field:not([hidden]) input {
+  display:block !important;
+  visibility:visible !important;
+  width:100% !important;
+  min-height:46px !important;
+  padding:12px 14px !important;
+  background:#f0f2f8 !important;
+  color:#172238 !important;
+  -webkit-text-fill-color:#172238 !important;
+  border:1.5px solid #aeb8ca !important;
+  border-radius:10px !important;
+  opacity:1 !important;
+}
+body[data-theme="dark"] #auth-screen #signup-name-field:not([hidden]) label,
+body[data-theme="dark"] #auth-screen #signup-confirm-field:not([hidden]) label {
+  color:#e5eaf4 !important;
+}
+body[data-theme="dark"] #auth-screen #signup-name-field:not([hidden]) input,
+body[data-theme="dark"] #auth-screen #signup-confirm-field:not([hidden]) input {
+  background:#26344b !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  border-color:#667795 !important;
+}
