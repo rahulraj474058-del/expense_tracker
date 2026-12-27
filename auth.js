@@ -86,8 +86,13 @@ function resetAuthView() {
   $("auth-forgot").hidden = method !== "email" || mode !== "login";
   $("auth-resend").hidden = method !== "email" || mode !== "login";
   authSubmit.disabled = method === "phone";
-  $("signup-name-field").hidden = mode !== "signup";
-  $("signup-confirm-field").hidden = mode !== "signup";
+  const showSignupFields = mode === "signup";
+  ["signup-name-field", "signup-confirm-field"].forEach(id => {
+    const field = $(id);
+    field.hidden = !showSignupFields;
+    field.style.display = showSignupFields ? "block" : "none";
+    field.style.visibility = showSignupFields ? "visible" : "hidden";
+  });
   $("auth-password").autocomplete = mode === "signup" ? "new-password" : "current-password";
   message("");
 }
