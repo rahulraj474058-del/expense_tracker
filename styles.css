@@ -147,3 +147,15 @@ body[data-theme="dark"] .platform-note{background:#2b3150;color:#c3baff}
 body[data-theme="dark"] .platform-icon{background:#2b3150;color:#c3baff}
 @media(max-width:820px){.auth-layout{max-width:520px;grid-template-columns:1fr;gap:25px}.auth-showcase .auth-brand{margin-bottom:30px}.showcase-title{font-size:42px}.showcase-copy{margin-bottom:24px}.auth-showcase{padding:0}.auth-card{max-width:520px}.auth-screen{align-items:start}}
 @media(max-width:480px){.auth-layout{gap:22px}.showcase-title{font-size:36px}.platform-grid{gap:8px}.platform-card{padding:11px 9px;gap:8px}.platform-card em{font-size:8px;padding:4px 6px}.platform-icon{width:30px;height:30px}.auth-card{padding:23px 19px}}
+
+/* Official platform marks */
+.platform-icon svg{width:23px;height:23px;display:block}
+.platform-icon.google-platform,.platform-icon.windows-platform{background:transparent}
+.platform-icon.apple-platform{background:#f1f2f5;color:#17191d}
+.platform-icon.apple-platform svg{width:22px;height:22px}
+.google-button svg{width:19px;height:19px;flex:none}
+.google-button{cursor:pointer}
+.google-button:focus-visible,.auth-switch:focus-visible{outline:3px solid #a9a2ed;outline-offset:3px}
+.platform-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.platform-card:hover{transform:translateY(-2px);border-color:#c9c3f5;box-shadow:0 10px 24px rgba(50,45,110,.08)}
+body[data-theme="dark"] .platform-icon.apple-platform{background:#f1f2f5;color:#17191d}
