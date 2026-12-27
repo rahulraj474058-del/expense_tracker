@@ -41,8 +41,10 @@
       </div>
       <form id="auth-form">
         <div id="email-fields">
-          <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
-          <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+          <div id="signup-name-field" hidden><label for="signup-name">Full name</label><input id="signup-name" type="text" autocomplete="name" maxlength="60" placeholder="Enter your full name"></div>
+          <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+          <div id="signup-confirm-field" hidden><label for="auth-confirm-password">Confirm password</label><input id="auth-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password"></div>
         </div>
         <div id="phone-fields" hidden>
           <label for="auth-phone">Mobile number</label><input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210">
@@ -58,6 +60,8 @@
       <form id="recovery-form" hidden>
         <label for="new-password">New password</label>
         <input id="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <label for="confirm-new-password">Confirm new password</label>
+        <input id="confirm-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" required>
         <button class="primary-button full-button" type="submit">Update password</button>
       </form>
 
@@ -83,9 +87,21 @@
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
-        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><span id="account-email" class="account-email"></span><button id="signout-btn" class="secondary-button" type="button">Sign out</button><div class="avatar">PT</div></div>
+        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><span id="account-email" class="account-email"></span><button id="profile-open" class="secondary-button" type="button">My profile</button><button id="signout-btn" class="secondary-button" type="button">Sign out</button><div class="avatar" id="profile-avatar">PT</div></div>
       </header>
 
+      <section id="profile-panel" class="panel profile-panel" hidden>
+        <div class="panel-heading"><div><h3>My profile</h3><p>Update your name or set a new password.</p></div><button id="profile-close" class="close-form" type="button" aria-label="Close profile">×</button></div>
+        <form id="profile-form">
+          <label for="profile-name">Full name</label><input id="profile-name" type="text" maxlength="60" autocomplete="name" required>
+          <label for="profile-email">Account email</label><input id="profile-email" type="email" readonly>
+          <p class="profile-hint">Email is shown for reference. Passwords are never displayed here.</p>
+          <label for="profile-password">New password <span class="optional">(leave blank to keep current)</span></label><input id="profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+          <label for="profile-confirm-password">Confirm new password</label><input id="profile-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password">
+          <p class="profile-hint">Use at least 8 characters, including uppercase, lowercase and a number.</p>
+          <button class="primary-button" type="submit" id="profile-save">Save profile</button><p id="profile-message" class="profile-message" role="status"></p>
+        </form>
+      </section>
       <section id="dashboard" class="dashboard-section">
         <div class="section-heading"><div><h2>Your dashboard</h2><p>A clear picture of where your money goes.</p></div>
           <label class="month-control">Month <input type="month" id="month-filter"></label>
@@ -97,6 +113,21 @@
           <article class="stat-card"><div class="stat-top"><span>Daily average</span><span class="stat-icon">⌁</span></div><strong id="daily-average">₹0</strong><small>Based on days elapsed this month</small></article>
           <article class="stat-card"><div class="stat-top"><span>Top category</span><span class="stat-icon">↗</span></div><strong class="top-category" id="top-category">—</strong><small id="top-category-total">No spending yet</small></article>
         </div>
+
+        <div class="dashboard-expense-entry">          <aside class="panel form-panel" id="form-panel">
+            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
+            <form id="expense-form" novalidate>
+              <input type="hidden" id="expense-id">
+              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
+              <div class="field-error" id="title-error"></div>
+              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
+                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
+              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
+              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
+              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
+              <p class="form-hint">Your entries are stored in this browser using Local Storage.</p>
+            </form>
+          </aside></div>
 
 
         <article class="panel budget-panel" aria-labelledby="budget-title">
@@ -127,20 +158,7 @@
             <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div>
           </article>
 
-          <aside class="panel form-panel" id="form-panel">
-            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
-            <form id="expense-form" novalidate>
-              <input type="hidden" id="expense-id">
-              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
-              <div class="field-error" id="title-error"></div>
-              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
-                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
-              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
-              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
-              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
-              <p class="form-hint">Your entries are stored in this browser using Local Storage.</p>
-            </form>
-          </aside>
+
         </div>
       </section>
       <footer class="page-footer">
