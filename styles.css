@@ -573,3 +573,60 @@ body[data-theme="dark"] #auth-screen .auth-card .auth-methods{background:#111827
 body[data-theme="dark"] #auth-screen .auth-card .auth-method.active{background:#303b50;color:#fff}
 body[data-theme="dark"] #auth-screen .auth-card .auth-toggle,
 body[data-theme="dark"] #auth-screen .auth-card #auth-forgot{color:#b9adff}
+
+
+/* Password field visibility and clear, trustworthy footer notice */
+#auth-screen #auth-form input[type="password"],
+#auth-screen #recovery-form input[type="password"]{
+  color:#202b3c !important;
+  -webkit-text-fill-color:#202b3c !important;
+  caret-color:#5144bd;
+  letter-spacing:.04em;
+  opacity:1;
+}
+#auth-screen #auth-form input[type="password"]::placeholder,
+#auth-screen #recovery-form input[type="password"]::placeholder{
+  color:#7b879a !important;
+  -webkit-text-fill-color:#7b879a !important;
+  letter-spacing:0;
+  opacity:1;
+}
+body[data-theme="dark"] #auth-screen #auth-form input[type="password"],
+body[data-theme="dark"] #auth-screen #recovery-form input[type="password"]{
+  color:#f1f4ff !important;
+  -webkit-text-fill-color:#f1f4ff !important;
+  caret-color:#b9adff;
+}
+body[data-theme="dark"] #auth-screen #auth-form input[type="password"]::placeholder,
+body[data-theme="dark"] #auth-screen #recovery-form input[type="password"]::placeholder{
+  color:#9aa8bd !important;
+  -webkit-text-fill-color:#9aa8bd !important;
+}
+.page-footer{
+  max-width:920px;
+  margin:30px auto 0;
+  padding:22px 18px 12px;
+  border-top:1px solid var(--line);
+  text-align:center;
+  color:var(--muted);
+}
+.page-footer .footer-brand{
+  color:var(--ink);
+  font:700 11px Manrope,sans-serif;
+  margin-bottom:9px;
+}
+.page-footer .footer-brand span{padding:0 5px;color:var(--purple)}
+.page-footer .footer-disclaimer,
+.page-footer .footer-privacy{
+  max-width:820px;
+  margin:7px auto 0;
+  font-size:10px;
+  line-height:1.65;
+  color:var(--muted);
+}
+.page-footer .footer-disclaimer strong{color:var(--ink)}
+body[data-theme="dark"] .page-footer{border-color:#34415b}
+body[data-theme="dark"] .page-footer .footer-brand,
+body[data-theme="dark"] .page-footer .footer-disclaimer strong{color:#e8edf7}
+body[data-theme="dark"] .page-footer .footer-disclaimer,
+body[data-theme="dark"] .page-footer .footer-privacy{color:#aab6c8}
