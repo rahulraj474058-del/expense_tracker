@@ -189,7 +189,7 @@ if (!cloudConfigured) {
         const fullName = $("signup-name").value.trim();
         const confirmPassword = $("auth-confirm-password").value;
         if (fullName.length < 2) throw new Error("Please enter your full name.");
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
+        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
         if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
           throw new Error("Password must be at least 8 characters and include uppercase, lowercase and a number.");
         }
