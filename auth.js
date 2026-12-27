@@ -1,6 +1,6 @@
-import { supabase, SUPABASE_URL } from "./supabase.js";
+import { supabase } from "./supabase.js";
 
-const SITE_URL = "https://rahulraj474058-del.github.io/expense_tracker/";
+const SITE_URL = "https://www.pockettrack.dpdns.org/";
 let mode = "login";
 let activeUserId = null;
 
@@ -41,6 +41,22 @@ export function initAuth({ onLogin, onLogout }) {
     setMode(mode === "login" ? "signup" : "login");
   });
 
+  document.getElementById("google-signin").addEventListener("click", async () => {
+    const button = document.getElementById("google-signin");
+    button.disabled = true;
+    showMessage("Connecting to Google…");
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: SITE_URL }
+      });
+      if (error) throw error;
+    } catch (error) {
+      showMessage(error.message || "Google sign-in could not start. Please try again.", true);
+      button.disabled = false;
+    }
+  });
+
   document.getElementById("auth-form").addEventListener("submit", async event => {
     event.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
@@ -59,7 +75,7 @@ export function initAuth({ onLogin, onLogout }) {
         if (data.session) {
           showMessage("Account created. Opening PocketTrack…");
         } else {
-          showMessage("Account created. Check your email and click the confirmation link, then return to PocketTrack.");
+          showMessage("Confirmation email sent. Verify your email, then sign in.");
           setMode("login");
           showMessage("Confirmation email sent. Verify your email, then sign in.");
         }
