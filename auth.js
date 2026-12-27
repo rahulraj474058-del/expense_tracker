@@ -14,22 +14,30 @@ const redirectUrl = "https://rahulraj474058-del.github.io/expense_tracker/";
 let mode = "login";
 let method = "email";
 let recoveryMode = false;
+let activeUserId = null;
 
 function message(text, error = false) {
   authMessage.textContent = text;
   authMessage.classList.toggle("error", error);
 }
 function showSignedIn(session) {
+  if (!session?.user?.id) return;
   document.body.classList.add("authenticated");
   $("auth-screen").hidden = true;
   $("account-email").textContent = session.user.email || session.user.phone || "Account";
+  // signInWithPassword, onAuthStateChange and getSession can all report
+  // the same session. Load the dashboard only once for each signed-in user.
+  if (activeUserId === session.user.id) return;
+  activeUserId = session.user.id;
   window.dispatchEvent(new CustomEvent("pockettrack:session", { detail: { session } }));
 }
 function showSignedOut() {
+  const wasSignedIn = activeUserId !== null;
+  activeUserId = null;
   document.body.classList.remove("authenticated");
   $("auth-screen").hidden = false;
   $("account-email").textContent = "";
-  window.dispatchEvent(new CustomEvent("pockettrack:signedout"));
+  if (wasSignedIn) window.dispatchEvent(new CustomEvent("pockettrack:signedout"));
 }
 function setMethod(nextMethod) {
   method = nextMethod;
@@ -95,6 +103,21 @@ if (!cloudConfigured) {
   phoneMethod.hidden = true;
   message("Setup required: create supabase-config.js from supabase-config.example.js, then add your Supabase URL and Publishable (anon) key. Run supabase/schema.sql in the Supabase SQL Editor.");
 } else {
+  const signoutButton = $("signout-btn");
+  if (signoutButton) {
+    signoutButton.addEventListener("click", async () => {
+      signoutButton.disabled = true;
+      try {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        message(error.message || "Could not sign out. Please try again.", true);
+      } finally {
+        signoutButton.disabled = false;
+      }
+    });
+  }
+
   authForm.addEventListener("submit", async event => {
     event.preventDefault();
     authSubmit.disabled = true;
