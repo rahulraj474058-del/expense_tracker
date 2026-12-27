@@ -96,3 +96,19 @@ body[data-theme="dark"] .budget-input-row input,body[data-theme="dark"] .seconda
 @media(max-width:480px){.auth-card{padding:25px 20px}}
 body[data-theme="dark"] .auth-screen{background:var(--paper)}
 body[data-theme="dark"] .auth-card{background:var(--white);border-color:var(--line)}
+
+
+/* PocketTrack legal footer */
+.page-footer{background:linear-gradient(135deg,#fff7df,#f1ecff);border:1px solid #e4d6a4;border-radius:16px;padding:18px 22px;box-shadow:0 8px 24px rgba(83,67,20,.08);margin-top:28px}
+.page-footer .footer-brand{font-size:13px;font-weight:700}
+.page-footer .footer-links{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0}
+.page-footer .footer-links a{color:#5144bd;font-size:12px;font-weight:700;text-decoration:none}
+.page-footer .footer-links a:hover{text-decoration:underline}
+.page-footer .footer-copyright,.page-footer .footer-support{font-size:12px;margin:8px 0}
+.page-footer .footer-disclaimer{color:#3e3b31;font-size:12px;font-weight:500}
+.page-footer .footer-disclaimer strong{color:#7b4a00}
+.page-footer .footer-privacy{color:#5144bd;font-size:11px;font-weight:700}
+body[data-theme="dark"] .page-footer{background:linear-gradient(135deg,#302b22,#28243d);border-color:#665735}
+body[data-theme="dark"] .page-footer .footer-links a,body[data-theme="dark"] .page-footer .footer-privacy{color:#c7bcff}
+body[data-theme="dark"] .page-footer .footer-disclaimer{color:#e5ddc8}
+body[data-theme="dark"] .page-footer .footer-disclaimer strong{color:#ffd58a}
