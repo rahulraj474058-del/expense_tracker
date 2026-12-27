@@ -1,4 +1,4 @@
-import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses } from "./storage.js";
+import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses, loadCloudBudget, saveCloudBudget } from "./storage.js";
 import { supabase } from "./supabase.js";
 import { initAuth } from "./auth.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
@@ -7,6 +7,8 @@ let currentUser = null;
 let expenses = getExpenses();
 let editingId = null;
 let toastTimer;
+let budgetLimits = {};
+let budgetLoadVersion = 0;
 const $ = id => document.getElementById(id);
 const form = $("expense-form");
 const monthFilter = $("month-filter");
@@ -77,11 +79,19 @@ function renderExpenses() {
     <td class="actions"><button class="icon-button" type="button" data-action="edit" data-id="${item.id}" aria-label="Edit ${safeText(item.title)}" title="Edit">✎</button><button class="icon-button delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Delete ${safeText(item.title)}" title="Delete">×</button></td>
   </tr>`).join("");
 }
+function budgetCacheKey(month, userId = currentUser?.id || "guest") {
+  return userId + ":" + month;
+}
+function getGuestBudget(month) {
+  try { return Number(localStorage.getItem("pockettrack-budget-" + month)) || 0; }
+  catch { return 0; }
+}
 function renderBudget() {
   const month = monthFilter.value;
   const spent = expenses.filter(item => item.date.startsWith(month)).reduce((sum,item)=>sum+Number(item.amount),0);
-  let limit = 0;
-  try { limit = Number(localStorage.getItem("pockettrack-budget-" + month)) || 0; } catch {}
+  const limit = currentUser
+    ? (Number(budgetLimits[budgetCacheKey(month)]) || 0)
+    : getGuestBudget(month);
   $("budget-amount").value = limit || "";
   $("budget-spent").textContent = formatMoney(spent);
   const remaining = limit - spent;
@@ -90,6 +100,21 @@ function renderBudget() {
   $("budget-progress").style.width = progress + "%";
   $("budget-progress").classList.toggle("over-budget", limit > 0 && spent > limit);
   $("budget-caption").textContent = limit ? (spent > limit ? "You have crossed your monthly budget." : progress.toFixed(0) + "% of your monthly budget used.") : "Add a monthly limit to track your spending.";
+}
+async function loadSelectedMonthBudget() {
+  if (!currentUser) { renderBudget(); return; }
+  const month = monthFilter.value;
+  const version = ++budgetLoadVersion;
+  try {
+    const amount = await loadCloudBudget(supabase, currentUser.id, month);
+    if (version !== budgetLoadVersion || !currentUser) return;
+    budgetLimits[budgetCacheKey(month)] = amount || 0;
+    renderBudget();
+  } catch (error) {
+    if (version === budgetLoadVersion) {
+      showToast("Monthly budget could not load from cloud: " + error.message, true);
+    }
+  }
 }
 function render() { renderDashboard(); renderExpenses(); renderBudget(); }
 function clearErrors() { ["title","amount","date","category"].forEach(key=>$(key+"-error").textContent=""); }
@@ -161,14 +186,28 @@ $("expense-rows").addEventListener("click",async event=>{
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
 $("close-form").addEventListener("click",()=>{resetForm();});
 $("cancel-edit").addEventListener("click",resetForm);
-monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();});
-$("budget-form").addEventListener("submit",event=>{
+monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();loadSelectedMonthBudget();});
+$("budget-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const amount=Number($("budget-amount").value);
   if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
-  try { localStorage.setItem("pockettrack-budget-" + monthFilter.value,String(amount)); }
-  catch { showToast("Could not save your budget in this browser.",true);return; }
-  renderBudget(); showToast("Monthly budget saved.");
+  const month = monthFilter.value;
+  const submit = $("budget-form").querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    if (currentUser) {
+      await saveCloudBudget(supabase, currentUser.id, month, amount);
+      budgetLimits[budgetCacheKey(month)] = amount;
+    } else {
+      localStorage.setItem("pockettrack-budget-" + month,String(amount));
+    }
+    renderBudget();
+    showToast(currentUser ? "Monthly budget saved to your account." : "Monthly budget saved on this device.");
+  } catch (error) {
+    showToast("Monthly budget could not be saved: " + error.message, true);
+  } finally {
+    submit.disabled = false;
+  }
 });
 $("export-csv-btn").addEventListener("click",()=>{
   const query=searchInput.value.trim().toLowerCase();
@@ -219,11 +258,14 @@ initAuth({
     }
     expenses = cloudItems;
     saveExpenses(expenses, user.id);
+    await loadSelectedMonthBudget();
     render();
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
   onLogout: async () => {
     currentUser = null;
+    budgetLoadVersion++;
+    budgetLimits = {};
     expenses = [];
     render();
   }
