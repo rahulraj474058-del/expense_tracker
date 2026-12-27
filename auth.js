@@ -23,6 +23,11 @@ function message(text, error = false) {
 function showSignedIn(session) {
   if (!session?.user?.id) return;
   document.body.classList.add("authenticated");
+  const accountName = session.user.user_metadata?.full_name || "";
+  $("account-email").textContent = accountName ? accountName + " · " + (session.user.email || "") : (session.user.email || session.user.phone || "Account");
+  $("profile-name").value = accountName;
+  $("profile-email").value = session.user.email || "";
+  $("profile-avatar").textContent = (accountName || session.user.email || "PT").trim().slice(0,2).toUpperCase();
   $("auth-screen").hidden = true;
   $("account-email").textContent = session.user.email || session.user.phone || "Account";
   // signInWithPassword, onAuthStateChange and getSession can all report
@@ -67,19 +72,24 @@ function showRecoveryForm() {
   $("auth-resend").hidden = true;
   $("auth-forgot").hidden = true;
   recoveryForm.hidden = false;
-  message("Recovery link verified. Enter your new password.");
+  $("confirm-new-password").value = "";
+  message("Recovery link verified. Enter and confirm your new password.");
 }
 function resetAuthView() {
   recoveryMode = false;
   $("auth-methods").hidden = false;
   authForm.hidden = false;
   recoveryForm.hidden = true;
+  $("confirm-new-password").value = "";
   authTitle.textContent = mode === "login" ? "Welcome back" : "Create your PocketTrack account";
   authSubtitle.textContent = mode === "login" ? "Sign in to securely access your expenses." : "Your expenses will be private to your account.";
   authToggle.hidden = method !== "email";
   $("auth-forgot").hidden = method !== "email" || mode !== "login";
   $("auth-resend").hidden = method !== "email" || mode !== "login";
   authSubmit.disabled = method === "phone";
+  $("signup-name-field").hidden = mode !== "signup";
+  $("signup-confirm-field").hidden = mode !== "signup";
+  $("auth-password").autocomplete = mode === "signup" ? "new-password" : "current-password";
   message("");
 }
 
@@ -118,6 +128,54 @@ if (!cloudConfigured) {
     });
   }
 
+
+  const profilePanel = $("profile-panel");
+  const profileMessage = $("profile-message");
+  function showProfile(user) {
+    const fullName = user?.user_metadata?.full_name || "";
+    $("profile-name").value = fullName;
+    $("profile-email").value = user?.email || "";
+    $("profile-avatar").textContent = (fullName || user?.email || "PT").trim().slice(0,2).toUpperCase();
+  }
+  $("profile-open").addEventListener("click", () => {
+    profilePanel.hidden = !profilePanel.hidden;
+    if (!profilePanel.hidden) {
+      supabase.auth.getUser().then(({data}) => showProfile(data.user));
+      profilePanel.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
+  $("profile-close").addEventListener("click", () => { profilePanel.hidden = true; });
+  $("profile-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("profile-save");
+    const fullName = $("profile-name").value.trim();
+    const password = $("profile-password").value;
+    const confirmPassword = $("profile-confirm-password").value;
+    if (fullName.length < 2) { profileMessage.textContent = "Please enter a valid name."; return; }
+    if (password || confirmPassword) {
+      if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+        profileMessage.textContent = "New password must be 8+ characters with uppercase, lowercase and a number."; return;
+      }
+      if (password !== confirmPassword) { profileMessage.textContent = "Passwords do not match."; $("profile-confirm-password").focus(); return; }
+    }
+    button.disabled = true;
+    profileMessage.textContent = "Saving securely…";
+    try {
+      const changes = { data: { full_name: fullName } };
+      if (password) changes.password = password;
+      const { data, error } = await supabase.auth.updateUser(changes);
+      if (error) throw error;
+      showProfile(data.user);
+      $("account-email").textContent = data.user.email || "";
+      profileMessage.textContent = password ? "Name and password updated successfully." : "Name updated successfully.";
+      $("profile-password").value = "";
+      $("profile-confirm-password").value = "";
+      window.dispatchEvent(new CustomEvent("pockettrack:profile-updated", {detail:{user:data.user}}));
+    } catch (error) {
+      profileMessage.textContent = error.message || "Could not update profile. Please try again.";
+    } finally { button.disabled = false; }
+  });
+
   authForm.addEventListener("submit", async event => {
     event.preventDefault();
     authSubmit.disabled = true;
@@ -127,9 +185,23 @@ if (!cloudConfigured) {
       const email = $("auth-email").value.trim();
       const password = $("auth-password").value;
       if (!email || !password) throw new Error("Enter your email and password.");
-      const result = mode === "signup"
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl } })
-        : await supabase.auth.signInWithPassword({ email, password });
+      let result;
+      if (mode === "signup") {
+        const fullName = $("signup-name").value.trim();
+        const confirmPassword = $("auth-confirm-password").value;
+        if (fullName.length < 2) throw new Error("Please enter your full name.");
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
+        if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+          throw new Error("Password must be at least 8 characters and include uppercase, lowercase and a number.");
+        }
+        if (password !== confirmPassword) throw new Error("Passwords do not match. Please re-enter them.");
+        result = await supabase.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: redirectUrl, data: { full_name: fullName } }
+        });
+      } else {
+        result = await supabase.auth.signInWithPassword({ email, password });
+      }
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
         message("Account created. Check your email to confirm, then sign in.");
@@ -165,8 +237,14 @@ if (!cloudConfigured) {
   recoveryForm.addEventListener("submit", async event => {
     event.preventDefault();
     const password = $("new-password").value;
-    if (password.length < 8) {
-      message("Use a password with at least 8 characters.", true);
+    const confirmPassword = $("confirm-new-password").value;
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      message("Password must be at least 8 characters and include uppercase, lowercase and a number.", true);
+      return;
+    }
+    if (password !== confirmPassword) {
+      message("Passwords do not match. Please re-enter them.", true);
+      $("confirm-new-password").focus();
       return;
     }
     const button = recoveryForm.querySelector("button[type=submit]");
