@@ -64,3 +64,41 @@ export async function syncCloudExpenses(supabase, expenses, userId) {
     if (error) throw error;
   }
 }
+
+
+export async function loadCloudBudget(supabase, userId, month) {
+  const monthDate = `${month}-01`;
+  const { data, error } = await supabase.from("monthly_budgets")
+    .select("id,month,amount")
+    .eq("user_id", userId)
+    .eq("month", monthDate)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? Number(data.amount) : null;
+}
+
+export async function saveCloudBudget(supabase, userId, month, amount) {
+  const monthDate = `${month}-01`;
+  const { data: existing, error: readError } = await supabase.from("monthly_budgets")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("month", monthDate)
+    .maybeSingle();
+  if (readError) throw readError;
+
+  if (existing) {
+    const { error } = await supabase.from("monthly_budgets")
+      .update({ amount })
+      .eq("id", existing.id)
+      .eq("user_id", userId);
+    if (error) throw error;
+    return;
+  }
+
+  const { error } = await supabase.from("monthly_budgets").insert({
+    user_id: userId,
+    month: monthDate,
+    amount
+  });
+  if (error) throw error;
+}
