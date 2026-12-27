@@ -13,21 +13,38 @@
 </head>
 <body>
   <section class="auth-screen" id="auth-screen">
-    <div class="auth-card">
-      <a class="brand auth-brand" href="#"><span class="brand-mark">P</span><span>PocketTrack</span></a>
-      <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
-      <h1 id="auth-title">Welcome back</h1>
-      <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
-      <form id="auth-form">
-        <label for="auth-email">Email address</label>
-        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
-        <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
-      </form>
-      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
-      <p class="auth-privacy">Your account and expenses are protected by Supabase authentication.</p>
+    <div class="auth-layout">
+      <section class="auth-showcase" aria-label="PocketTrack apps">
+        <a class="brand auth-brand" href="#"><span class="brand-mark">P</span><span>PocketTrack</span></a>
+        <p class="eyebrow">ONE SIMPLE WAY TO MANAGE MONEY</p>
+        <h1 class="showcase-title">Your money.<br><span>Your clarity.</span></h1>
+        <p class="showcase-copy">Track expenses, manage monthly budgets and stay in control — wherever you are.</p>
+        <div class="platform-heading"><span>GET POCKETTRACK</span><span class="platform-note">Apps coming soon</span></div>
+        <div class="platform-grid">
+          <article class="platform-card"><span class="platform-icon">▶</span><span><strong>Google Play</strong><small>Android app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon">▣</span><span><strong>Windows</strong><small>Desktop app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon">⌘</span><span><strong>macOS</strong><small>Mac app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon">◉</span><span><strong>App Store</strong><small>iPhone app</small></span><em>Coming soon</em></article>
+        </div>
+        <p class="showcase-footnote">The web app is available now. Store links will appear here after each official release.</p>
+      </section>
+      <section class="auth-card" aria-label="Sign in to PocketTrack">
+        <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
+        <h2 id="auth-title">Welcome back</h2>
+        <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
+        <button class="google-button" id="google-signin" type="button"><span class="google-g" aria-hidden="true">G</span>Continue with Google</button>
+        <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+        <form id="auth-form">
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+          <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+        <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
+        <p class="auth-privacy">Secure sign-in · Private cloud sync · Your data stays yours.</p>
+      </section>
     </div>
   </section>
   <div class="app-shell">
