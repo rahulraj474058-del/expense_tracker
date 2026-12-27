@@ -44,15 +44,17 @@ export function initAuth({ onLogin, onLogout }) {
   document.getElementById("google-signin").addEventListener("click", async () => {
     const button = document.getElementById("google-signin");
     button.disabled = true;
-    showMessage("Connecting to Google…");
+    showMessage("Opening Google sign-in…");
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: SITE_URL }
+        options: { redirectTo: SITE_URL, queryParams: { prompt: "select_account" } }
       });
       if (error) throw error;
+      if (!data?.url) throw new Error("Google sign-in is not enabled yet. Please try email login for now.");
     } catch (error) {
-      showMessage(error.message || "Google sign-in could not start. Please try again.", true);
+      const detail = error.message || "Google sign-in could not start. Please try again.";
+      showMessage(detail, true);
       button.disabled = false;
     }
   });
