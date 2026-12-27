@@ -24,7 +24,6 @@ function showSignedIn(session) {
   if (!session?.user?.id) return;
   document.body.classList.add("authenticated");
   const accountName = session.user.user_metadata?.full_name || "";
-  $("account-email").textContent = accountName ? accountName + " · " + (session.user.email || "") : (session.user.email || session.user.phone || "Account");
   $("profile-name").value = accountName;
   $("profile-email").value = session.user.email || "";
   $("profile-avatar").textContent = (accountName || session.user.email || "PT").trim().slice(0,2).toUpperCase();
@@ -40,7 +39,6 @@ function showSignedOut() {
   activeUserId = null;
   document.body.classList.remove("authenticated");
   $("auth-screen").hidden = false;
-  $("account-email").textContent = "";
   if (wasSignedIn) window.dispatchEvent(new CustomEvent("pockettrack:signedout"));
 }
 function setMethod(nextMethod) {
@@ -170,7 +168,6 @@ if (!cloudConfigured) {
       const { data, error } = await supabase.auth.updateUser(changes);
       if (error) throw error;
       showProfile(data.user);
-      $("account-email").textContent = data.user.email || "";
       profileMessage.textContent = password ? "Name and password updated successfully." : "Name updated successfully.";
       $("profile-password").value = "";
       $("profile-confirm-password").value = "";
