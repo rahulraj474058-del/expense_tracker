@@ -122,6 +122,15 @@ if (!cloudConfigured) {
       try {
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
+
+        // Clear any credentials/profile values left in the page before refreshing.
+        ["auth-email", "auth-password", "auth-confirm-password", "signup-name",
+         "profile-password", "profile-confirm-password", "profile-name", "profile-email",
+         "new-password", "confirm-new-password"].forEach(id => {
+          const field = $(id);
+          if (field) field.value = "";
+        });
+        window.location.reload();
       } catch (error) {
         message(error.message || "Could not sign out. Please try again.", true);
       } finally {
