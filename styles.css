@@ -447,3 +447,53 @@ body[data-theme="ocean"] .primary-stat{background:linear-gradient(135deg,#087eae
   .form-panel{position:static}
 }
 @media(prefers-reduced-motion:reduce){body,.stat-card,.panel,.nav-link,.primary-button,.secondary-button{transition:none!important}}
+
+
+/* Higher-contrast dashboard cards and surfaces */
+body:not([data-theme="dark"]) .stat-card:not(.primary-stat){
+  background:linear-gradient(145deg,#ffffff 0%,#f0efff 100%);
+  border-color:#dedaf8;
+  box-shadow:0 10px 26px rgba(72,61,145,.09);
+}
+body:not([data-theme="dark"]) .stat-card:not(.primary-stat) .stat-symbol,
+body:not([data-theme="dark"]) .stat-card:not(.primary-stat) .stat-icon{
+  background:#ded9ff;color:#5144bd;
+}
+body:not([data-theme="dark"]) .panel{
+  background:linear-gradient(145deg,#ffffff 0%,#f8f7ff 100%);
+  border-color:#e0def1;
+  box-shadow:0 10px 28px rgba(47,53,91,.075);
+}
+body:not([data-theme="dark"]) .budget-panel{
+  background:linear-gradient(115deg,#eeebff 0%,#f4f8ff 58%,#eaf8f5 100%);
+  border-color:#d9d3fa;
+}
+body:not([data-theme="dark"]) .expense-list-panel{
+  background:#fff;
+}
+body:not([data-theme="dark"]) .form-panel{
+  background:linear-gradient(155deg,#f4f1ff 0%,#ffffff 72%);
+  border-color:#ded8f6;
+}
+body:not([data-theme="dark"]) .category-chip{
+  background:#e9e6ff;color:#5144bd;
+}
+body:not([data-theme="dark"]) .bar-track{background:#e6e4f2}
+body:not([data-theme="dark"]) .list-toolbar{background:#f6f5ff}
+body:not([data-theme="dark"]) th{background:#f0eff9;color:#737b91}
+body:not([data-theme="dark"]) .form-panel input,
+body:not([data-theme="dark"]) .form-panel select,
+body:not([data-theme="dark"]) .form-panel textarea{
+  background:#fbfaff;border-color:#dcd9ec;
+}
+body:not([data-theme="dark"]) .stat-card:hover,
+body:not([data-theme="dark"]) .panel:hover{
+  transform:translateY(-2px);
+  box-shadow:0 16px 34px rgba(66,55,139,.12);
+}
+body[data-theme="purple"] .stat-card:not(.primary-stat){
+  background:linear-gradient(145deg,#fff,#f0e9ff);
+}
+body[data-theme="ocean"] .stat-card:not(.primary-stat){
+  background:linear-gradient(145deg,#fff,#e7f5fb);
+}
