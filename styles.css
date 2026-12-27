@@ -689,3 +689,54 @@ body[data-theme="dark"] #auth-screen #recovery-form input#new-password::placehol
   color:#c0cadd !important;
   -webkit-text-fill-color:#c0cadd !important;
 }
+
+
+/* Email field: match the clear contrast and interaction of the password field */
+#auth-screen #auth-form input#auth-email{
+  background:#f0f2f8 !important;
+  border:1.5px solid #aeb8ca !important;
+  color:#172238 !important;
+  -webkit-text-fill-color:#172238 !important;
+  caret-color:#5144bd !important;
+  cursor:text !important;
+  opacity:1 !important;
+  box-shadow:inset 0 1px 2px rgba(20,32,55,.04);
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#auth-screen #auth-form input#auth-email:hover{
+  background:#e9ecf5 !important;
+  border-color:#8276d9 !important;
+  box-shadow:0 0 0 3px rgba(101,88,211,.10);
+}
+#auth-screen #auth-form input#auth-email:focus{
+  background:#fff !important;
+  border-color:#6558d3 !important;
+  outline:none !important;
+  box-shadow:0 0 0 4px rgba(101,88,211,.18) !important;
+}
+#auth-screen #auth-form input#auth-email::placeholder{
+  color:#657187 !important;
+  -webkit-text-fill-color:#657187 !important;
+  opacity:1 !important;
+}
+body[data-theme="dark"] #auth-screen #auth-form input#auth-email{
+  background:#26344b !important;
+  border-color:#667795 !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  caret-color:#c5baff !important;
+}
+body[data-theme="dark"] #auth-screen #auth-form input#auth-email:hover{
+  background:#2d3d57 !important;
+  border-color:#a99cff !important;
+  box-shadow:0 0 0 3px rgba(169,156,255,.13);
+}
+body[data-theme="dark"] #auth-screen #auth-form input#auth-email:focus{
+  background:#1d293d !important;
+  border-color:#b9adff !important;
+  box-shadow:0 0 0 4px rgba(185,173,255,.2) !important;
+}
+body[data-theme="dark"] #auth-screen #auth-form input#auth-email::placeholder{
+  color:#c0cadd !important;
+  -webkit-text-fill-color:#c0cadd !important;
+}
