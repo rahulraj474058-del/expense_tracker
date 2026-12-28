@@ -570,7 +570,14 @@ $("delete-account-btn").addEventListener("click",async()=>{
   if(!accepted)return;
   const button=$("delete-account-btn");button.disabled=true;
   try{
-    const {data,error}=await supabase.functions.invoke("request-account-deletion",{method:"POST"});
+    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    const accessToken=sessionData?.session?.access_token;
+    if(!accessToken)throw new Error("Your login session is not active. Please sign in again.");
+    const {data,error}=await supabase.functions.invoke("request-account-deletion",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+accessToken}
+    });
     if(error)throw error;
     setSettingsStatus(data?.message||"A confirmation link has been sent to your registered email. Your account is unchanged until you confirm.");
   }catch(error){setSettingsStatus(error.message||"Could not send the confirmation email. Please try again later.","error");}
