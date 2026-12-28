@@ -654,3 +654,40 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
   .insight-panel,.insight-panel::before,.insight-trend-line,.insight-trend-point{animation:none!important;transition:none!important}
   .insight-trend-line{stroke-dashoffset:0}
 }
+
+
+/* Desktop settings layout: stack a compact password card under Profile. */
+@media (min-width: 751px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+    align-items: start;
+  }
+  .settings-grid > .settings-panel:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 15px 17px;
+    gap: 12px;
+  }
+  .settings-grid > .settings-panel:nth-child(2) .panel-heading h3 {
+    font-size: 12px;
+  }
+  .settings-grid > .settings-panel:nth-child(2) .panel-heading p {
+    font-size: 10px;
+  }
+  .settings-grid > .settings-panel:nth-child(2) .settings-form {
+    gap: 7px;
+  }
+  .settings-grid > .settings-panel:nth-child(2) .settings-form input {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .settings-grid > .settings-panel:nth-child(2) .settings-form button {
+    padding: 8px 12px;
+    font-size: 10px;
+  }
+  .settings-grid > .account-danger-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+}
