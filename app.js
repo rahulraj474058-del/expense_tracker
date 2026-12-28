@@ -74,14 +74,19 @@ function applyQrExpense(raw) {
   const detected = [fields.amount ? "amount" : "", fields.category !== "Other" ? fields.category + " category" : "category suggestion"].filter(Boolean).join(" and ");
   setScanStatus("QR details read. " + detected + " filled where available. Please verify the merchant, amount and category before saving. No payment was initiated.");
 }
+function normalizeReceiptDigits(value) {
+  return String(value || "").replace(/[०-९]/g, digit => "०१२३४५६७८९".indexOf(digit));
+}
 function inferReceiptFields(text) {
-  const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
-  const usefulLines = lines.filter(line => !/^(tax invoice|invoice|receipt|cash memo|bill no|gstin)/i.test(line));
-  const title = usefulLines.find(line => /[a-z]{3,}/i.test(line) && line.length <= 60);
-  const totalMatch = text.match(/(?:grand\\s*total|total\\s*amount|amount\\s*payable|net\\s*amount|bill\\s*total|total)\\s*[:\\-]?\\s*(?:₹|rs\\.?|inr)?\\s*([\\d,]+(?:\\.\\d{1,2})?)/i);
-  const moneyMatches = [...text.matchAll(/(?:₹|rs\\.?|inr)\\s*([\\d,]+(?:\\.\\d{1,2})?)/gi)].map(match => Number(match[1].replace(/,/g,"")));
+  const normalized = normalizeReceiptDigits(text);
+  const lines = normalized.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const labelOnly = /^(tax invoice|invoice|receipt|cash memo|bill no|gstin|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)\b?/i;
+  const usefulLines = lines.filter(line => !labelOnly.test(line));
+  const title = usefulLines.find(line => /[a-zअ-ह]{2,}/i.test(line) && line.length <= 60);
+  const totalMatch = normalized.match(/(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)\s*[:\-]?\s*(?:₹|rs\.?|inr|रु\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i);
+  const moneyMatches = [...normalized.matchAll(/(?:₹|rs\.?|inr|रु\.?)\s*([\d,]+(?:\.\d{1,2})?)/gi)].map(match => Number(match[1].replace(/,/g,"")));
   const amount = totalMatch ? Number(totalMatch[1].replace(/,/g,"")) : (moneyMatches.length ? Math.max(...moneyMatches) : null);
-  const dateMatch = text.match(/\\b(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{2,4})\\b/);
+  const dateMatch = normalized.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/);
   let date = "";
   if (dateMatch) {
     let [, day, month, year] = dateMatch;
@@ -91,8 +96,29 @@ function inferReceiptFields(text) {
       date = [year,month.padStart(2,"0"),day.padStart(2,"0")].join("-");
     }
   }
-  const category = inferExpenseCategory(text);
+  const category = inferExpenseCategory(normalized);
   return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
+}
+async function prepareReceiptImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(2, 2400 / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) { bitmap.close?.(); return file; }
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+  const image = context.getImageData(0, 0, width, height);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const gray = Math.round(image.data[i] * 0.299 + image.data[i + 1] * 0.587 + image.data[i + 2] * 0.114);
+    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
+    image.data[i] = image.data[i + 1] = image.data[i + 2] = enhanced;
+  }
+  context.putImageData(image, 0, 0);
+  return canvas;
 }
 async function getSelectedScanImage() {
   const file = $("receipt-image").files?.[0];
@@ -122,9 +148,11 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     setScanStatus("Reading receipt text… This may take a little while on a phone.");
     if (!receiptOcrWorker) {
       const { createWorker } = await import("https://esm.sh/tesseract.js@6");
-      receiptOcrWorker = await createWorker("eng");
+      receiptOcrWorker = await createWorker("eng+hin");
+      await receiptOcrWorker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
     }
-    const result = await receiptOcrWorker.recognize(file);
+    const preparedImage = await prepareReceiptImage(file);
+    const result = await receiptOcrWorker.recognize(preparedImage);
     const rawText = result.data.text || "";
     if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image.");
     const fields = inferReceiptFields(rawText);
@@ -132,7 +160,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     if (fields.amount) $("expense-amount").value = fields.amount;
     if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
     $("expense-category").value = fields.category;
-    $("expense-note").value = ("OCR: " + rawText.replace(/\\s+/g," ").trim()).slice(0,140);
+    $("expense-note").value = ("OCR: " + rawText.replace(/\s+/g," ").trim()).slice(0,140);
     const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
     setScanStatus(found.length ? "Read " + found.join(", ") + ". Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. Please review the note.");
   } catch (error) {
