@@ -431,8 +431,12 @@ initAuth({
     cloudBudgets = await loadCloudBudgets(supabase,user.id);
     saveExpenses(expenses, user.id);
     render();
-    const name=user.user_metadata?.full_name||user.user_metadata?.name||"";
-    $("profile-name").value=name;
+    const metadata=user.user_metadata||{};
+    $("profile-name").value=metadata.full_name||metadata.name||"";
+    $("profile-dob").value=metadata.date_of_birth||"";
+    $("profile-country").value=metadata.country||"";
+    $("profile-state").value=metadata.state||"";
+    $("profile-phone").value=metadata.phone_number||"";
     await refreshProfileAvatar(user);
     $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
@@ -511,18 +515,33 @@ function setSettingsStatus(message, kind="success") {
 $("profile-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const fullName=$("profile-name").value.trim();
+  const dateOfBirth=$("profile-dob").value;
+  const country=$("profile-country").value.trim();
+  const state=$("profile-state").value.trim();
+  const phoneNumber=$("profile-phone").value.trim();
   if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
-  const {error}=await supabase.auth.updateUser({data:{full_name:fullName}});
+  const {error}=await supabase.auth.updateUser({data:{
+    full_name:fullName,
+    date_of_birth:dateOfBirth,
+    country,
+    state,
+    phone_number:phoneNumber
+  }});
   if(error){setSettingsStatus(error.message,"error");return;}
   const {data:userData}=await supabase.auth.getUser();
   await refreshProfileAvatar(userData.user);
-  setSettingsStatus("Your profile name has been updated.");
+  setSettingsStatus("Your profile has been updated.");
 });
 $("password-form").addEventListener("submit",async event=>{
   event.preventDefault();
+  const oldPassword=$("old-password").value;
   const password=$("new-password").value, confirm=$("confirm-new-password").value;
+  if(!currentUser?.email){setSettingsStatus("Please sign in with your email account to change its password.","error");return;}
   if(password.length<8){setSettingsStatus("Use at least 8 characters for your new password.","error");return;}
-  if(password!==confirm){setSettingsStatus("The passwords do not match.","error");return;}
+  if(password!==confirm){setSettingsStatus("The new passwords do not match.","error");return;}
+  if(password===oldPassword){setSettingsStatus("Choose a new password different from your old password.","error");return;}
+  const {error:verifyError}=await supabase.auth.signInWithPassword({email:currentUser.email,password:oldPassword});
+  if(verifyError){setSettingsStatus("Old password could not be verified. Please check it and try again.","error");return;}
   const {error}=await supabase.auth.updateUser({password});
   if(error){setSettingsStatus(error.message,"error");return;}
   $("password-form").reset();setSettingsStatus("Your password has been updated.");
