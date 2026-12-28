@@ -512,3 +512,8 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
   .topbar-right .local-pill{display:none}
   .profile-photo-editor{align-items:flex-start}
 }
+
+
+/* Dashboard expense entry sits above the monthly budget. */
+.dashboard-expense-panel{position:static;margin:17px 0;max-width:none}
+.transactions-layout{grid-template-columns:minmax(0,1fr)}
