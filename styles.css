@@ -538,3 +538,8 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
   .scan-actions{display:grid;grid-template-columns:1fr 1fr}
   .scan-actions .secondary-button{width:100%;font-size:9px}
 }
+
+
+/* Account profile fields and password verification inputs. */
+.settings-form input:focus{outline:2px solid color-mix(in srgb,var(--purple) 35%,transparent);outline-offset:1px}
+.settings-form input[type="date"]{min-height:40px}
