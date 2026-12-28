@@ -86,11 +86,24 @@ function inferReceiptFields(text) {
 }
 async function getSelectedScanImage() {
   const file = $("receipt-image").files?.[0];
-  if (!file) throw new Error("Please choose a receipt or QR image first.");
+  if (!file) throw new Error("Use Camera or Upload first, then choose Read receipt or Read QR image.");
   if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
   if (file.size > 12 * 1024 * 1024) throw new Error("Please choose an image smaller than 12 MB.");
   return file;
 }
+function openReceiptPicker(useCamera) {
+  const picker = $("receipt-image");
+  picker.value = "";
+  if (useCamera) picker.setAttribute("capture", "environment");
+  else picker.removeAttribute("capture");
+  picker.click();
+}
+$("camera-receipt-btn").addEventListener("click", () => openReceiptPicker(true));
+$("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false));
+$("receipt-image").addEventListener("change", () => {
+  const file = $("receipt-image").files?.[0];
+  if (file) setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
+});
 $("scan-receipt-btn").addEventListener("click", async () => {
   const button = $("scan-receipt-btn");
   button.disabled = true;
