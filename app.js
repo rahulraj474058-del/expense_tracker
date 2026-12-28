@@ -446,6 +446,7 @@ initAuth({
     $("profile-dob").value=metadata.date_of_birth||"";
     $("profile-country").value=metadata.country||"";
     $("profile-state").value=metadata.state||"";
+    $("profile-pin-code").value=metadata.pin_code||"";
     if(profilePhoneIntl) profilePhoneIntl.setNumber(metadata.phone_number||""); else $("profile-phone").value=metadata.phone_number||"";
     await refreshProfileAvatar(user);
     $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
@@ -528,6 +529,7 @@ $("profile-form").addEventListener("submit",async event=>{
   const dateOfBirth=$("profile-dob").value;
   const country=$("profile-country").value.trim();
   const state=$("profile-state").value.trim();
+  const pinCode=$("profile-pin-code").value.trim();
   const rawPhone=$("profile-phone").value.trim();
   if(rawPhone&&profilePhoneIntl&&!profilePhoneIntl.isValidNumber()){
     setSettingsStatus("Please enter a valid phone number for the selected country code.","error");return;
@@ -539,6 +541,7 @@ $("profile-form").addEventListener("submit",async event=>{
     date_of_birth:dateOfBirth,
     country,
     state,
+    pin_code:pinCode,
     phone_number:phoneNumber
   }});
   if(error){setSettingsStatus(error.message,"error");return;}
@@ -562,16 +565,15 @@ $("password-form").addEventListener("submit",async event=>{
 });
 $("settings-signout-btn").addEventListener("click",()=>$("signout-btn").click());
 $("delete-account-btn").addEventListener("click",async()=>{
-  const accepted=confirm("Permanently delete your PocketTrack account and its cloud data? This cannot be undone.");
+  if(!currentUser?.email){setSettingsStatus("Please sign in before requesting account deletion.","error");return;}
+  const accepted=confirm("Send an account deletion confirmation link to "+currentUser.email+"? Nothing will be deleted until you open that email link.");
   if(!accepted)return;
   const button=$("delete-account-btn");button.disabled=true;
   try{
-    const {error}=await supabase.functions.invoke("delete-account",{method:"POST"});
+    const {data,error}=await supabase.functions.invoke("request-account-deletion",{method:"POST"});
     if(error)throw error;
-    await supabase.auth.signOut();
-    setSettingsStatus("Your account has been deleted.");
-    currentUser=null;expenses=[];cloudBudgets={};render();
-  }catch(error){setSettingsStatus(error.message||"Account deletion is not configured yet. Please contact support.","error");}
+    setSettingsStatus(data?.message||"A confirmation link has been sent to your registered email. Your account is unchanged until you confirm.");
+  }catch(error){setSettingsStatus(error.message||"Could not send the confirmation email. Please try again later.","error");}
   finally{button.disabled=false;}
 });
 
