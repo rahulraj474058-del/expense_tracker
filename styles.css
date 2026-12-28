@@ -170,3 +170,42 @@ body[data-theme="dark"] .platform-icon.apple-platform{background:#f1f2f5;color:#
 .auth-card #auth-confirm-password-field[hidden]{display:none}
 .auth-card #auth-full-name-field:not([hidden]),
 .auth-card #auth-confirm-password-field:not([hidden]){display:block}
+
+
+/* Login form enhancements: password visibility, remember option and responsive polish */
+.auth-card form{min-width:0}
+.auth-card #auth-email,.auth-password-wrap input{min-width:0;width:100%}
+.auth-password-wrap{position:relative;display:flex;align-items:center}
+.auth-password-wrap input{padding-right:66px}
+.auth-password-wrap .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:6px;background:#f0efff;color:var(--purple);padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
+.auth-password-wrap .password-toggle:hover{background:#e7e4ff}
+.auth-options{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.auth-options[hidden]{display:none}
+.auth-card .remember-option{display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
+.auth-card .remember-option input{width:15px;height:15px;margin:0;accent-color:var(--purple)}
+.auth-card .auth-submit{margin-top:17px}
+.auth-card input:focus-visible,.auth-card button:focus-visible{outline:3px solid #a9a2ed;outline-offset:2px}
+.auth-card .password-toggle:focus-visible{outline-offset:1px}
+@media(max-width:820px){
+  .auth-screen{min-height:100svh;padding:clamp(16px,4vw,28px)}
+  .auth-layout{width:min(100%,540px)}
+  .auth-showcase .auth-brand{margin-bottom:22px}
+}
+@media(max-width:480px){
+  .auth-screen{padding:16px 13px}
+  .auth-layout{gap:18px}
+  .auth-showcase .auth-brand{margin-bottom:18px}
+  .showcase-title{font-size:clamp(31px,9vw,38px);letter-spacing:-1.2px}
+  .showcase-copy{font-size:13px;line-height:1.6;margin-bottom:18px}
+  .platform-grid{grid-template-columns:1fr 1fr}
+  .platform-card{min-height:62px}
+  .auth-card{padding:22px 17px}
+  .auth-card h2{font-size:24px}
+}
+@media(max-width:360px){
+  .platform-grid{grid-template-columns:1fr}
+  .platform-card{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-card *, .auth-showcase *{animation:none!important;transition:none!important}
+}
