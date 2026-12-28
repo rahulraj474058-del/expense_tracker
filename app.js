@@ -565,23 +565,29 @@ $("password-form").addEventListener("submit",async event=>{
 });
 $("settings-signout-btn").addEventListener("click",()=>$("signout-btn").click());
 $("delete-account-btn").addEventListener("click",async()=>{
-  if(!currentUser?.email){setSettingsStatus("Please sign in before requesting account deletion.","error");return;}
-  const accepted=confirm("Send an account deletion confirmation link to "+currentUser.email+"? Nothing will be deleted until you open that email link.");
+  if(!currentUser){setSettingsStatus("Please sign in before deleting your account.","error");return;}
+  const accepted=confirm("Permanently delete your PocketTrack account? Your cloud expenses, budgets and profile photo will also be deleted. This cannot be undone. No confirmation email will be sent.");
   if(!accepted)return;
   const button=$("delete-account-btn");button.disabled=true;
+  setSettingsStatus("Deleting your account and associated cloud data…","info");
   try{
     const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
     if(sessionError)throw sessionError;
     const accessToken=sessionData?.session?.access_token;
     if(!accessToken)throw new Error("Your login session is not active. Please sign in again.");
-    const {data,error}=await supabase.functions.invoke("request-account-deletion",{
+    const {data,error}=await supabase.functions.invoke("delete-account",{
       method:"POST",
       headers:{Authorization:"Bearer "+accessToken}
     });
     if(error)throw error;
-    setSettingsStatus(data?.message||"A confirmation link has been sent to your registered email. Your account is unchanged until you confirm.");
-  }catch(error){setSettingsStatus(error.message||"Could not send the confirmation email. Please try again later.","error");}
-  finally{button.disabled=false;}
+    if(!data?.success)throw new Error(data?.error||"Account deletion could not be completed.");
+    setSettingsStatus("Your account and cloud data have been deleted. Signing out…");
+    await supabase.auth.signOut({scope:"local"});
+    window.location.reload();
+  }catch(error){
+    setSettingsStatus(error.message||"Account deletion failed. Please try again later.","error");
+    button.disabled=false;
+  }
 });
 
 // Keep navigation in-app for dashboard sections and show Settings on request.
