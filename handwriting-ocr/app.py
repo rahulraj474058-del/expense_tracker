@@ -10,6 +10,7 @@ import torch
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 from peft import PeftModel
 from transformers import AutoTokenizer, TrOCRProcessor, ViTImageProcessor, VisionEncoderDecoderModel
 
@@ -26,6 +27,8 @@ MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 BASE_MODEL_ID = "paudelanil/trocr-devanagari-2"
 ADAPTER_MODEL_ID = "manishw10/devgen-trocr-devanagari-lora"
 
+register_heif_opener()
+
 app = FastAPI(title="PocketTrack Hindi Handwriting OCR", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
@@ -40,18 +43,18 @@ _model: Any = None
 _processor: Any = None
 
 
-def verify_supabase_user(token: str) -> None:
+async def verify_supabase_user(token: str) -> None:
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise HTTPException(status_code=503, detail="OCR authentication is not configured.")
     try:
-        response = httpx.get(
-            f"{SUPABASE_URL}/auth/v1/user",
-            headers={
-                "apikey": SUPABASE_ANON_KEY,
-                "Authorization": f"Bearer {token}",
-            },
-            timeout=8.0,
-        )
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            response = await client.get(
+                f"{SUPABASE_URL}/auth/v1/user",
+                headers={
+                    "apikey": SUPABASE_ANON_KEY,
+                    "Authorization": f"Bearer {token}",
+                },
+            )
     except httpx.HTTPError:
         raise HTTPException(status_code=503, detail="Could not verify the signed-in session.")
     if response.status_code != 200:
@@ -147,9 +150,9 @@ async def handwriting_ocr(
 ):
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="A signed-in PocketTrack session is required.")
-    verify_supabase_user(authorization.split(" ", 1)[1].strip())
+    await verify_supabase_user(authorization.split(" ", 1)[1].strip())
 
-    if file.content_type not in {"image/jpeg", "image/png", "image/webp", "image/heic"}:
+    if file.content_type not in {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}:
         raise HTTPException(status_code=415, detail="Please upload a JPG, PNG or WebP receipt image.")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
