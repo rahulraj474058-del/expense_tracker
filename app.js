@@ -13,6 +13,96 @@ const monthFilter = $("month-filter");
 const categoryFilter = $("category-filter");
 const searchInput = $("search-input");
 
+let receiptOcrWorker;
+function setScanStatus(message, isError=false) {
+  const status = $("scan-status");
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+function inferReceiptFields(text) {
+  const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const usefulLines = lines.filter(line => !/^(tax invoice|invoice|receipt|cash memo|bill no|gstin)/i.test(line));
+  const title = usefulLines.find(line => /[a-z]{3,}/i.test(line) && line.length <= 60);
+  const totalMatch = text.match(/(?:grand\\s*total|total\\s*amount|amount\\s*payable|net\\s*amount|bill\\s*total|total)\\s*[:\\-]?\\s*(?:₹|rs\\.?|inr)?\\s*([\\d,]+(?:\\.\\d{1,2})?)/i);
+  const moneyMatches = [...text.matchAll(/(?:₹|rs\\.?|inr)\\s*([\\d,]+(?:\\.\\d{1,2})?)/gi)].map(match => Number(match[1].replace(/,/g,"")));
+  const amount = totalMatch ? Number(totalMatch[1].replace(/,/g,"")) : (moneyMatches.length ? Math.max(...moneyMatches) : null);
+  const dateMatch = text.match(/\\b(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{2,4})\\b/);
+  let date = "";
+  if (dateMatch) {
+    let [, day, month, year] = dateMatch;
+    if (year.length === 2) year = "20" + year;
+    const candidate = new Date(Number(year), Number(month)-1, Number(day));
+    if (candidate.getFullYear()===Number(year) && candidate.getMonth()===Number(month)-1 && candidate.getDate()===Number(day)) {
+      date = [year,month.padStart(2,"0"),day.padStart(2,"0")].join("-");
+    }
+  }
+  const lower = text.toLowerCase();
+  const category = /restaurant|cafe|food|hotel|bakery|meal/i.test(lower) ? "Food"
+    : /petrol|fuel|uber|ola|taxi|bus|train|metro/i.test(lower) ? "Transport"
+    : /pharmacy|medical|clinic|hospital/i.test(lower) ? "Health"
+    : /electricity|water bill|broadband|mobile recharge/i.test(lower) ? "Bills"
+    : /school|bookstore|course/i.test(lower) ? "Education"
+    : "Other";
+  return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
+}
+async function getSelectedScanImage() {
+  const file = $("receipt-image").files?.[0];
+  if (!file) throw new Error("Please choose a receipt or QR image first.");
+  if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
+  if (file.size > 12 * 1024 * 1024) throw new Error("Please choose an image smaller than 12 MB.");
+  return file;
+}
+$("scan-receipt-btn").addEventListener("click", async () => {
+  const button = $("scan-receipt-btn");
+  button.disabled = true;
+  try {
+    const file = await getSelectedScanImage();
+    setScanStatus("Reading receipt text… This may take a little while on a phone.");
+    if (!receiptOcrWorker) {
+      const { createWorker } = await import("https://esm.sh/tesseract.js@6");
+      receiptOcrWorker = await createWorker("eng");
+    }
+    const result = await receiptOcrWorker.recognize(file);
+    const rawText = result.data.text || "";
+    if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image.");
+    const fields = inferReceiptFields(rawText);
+    if (fields.title) $("expense-title").value = fields.title.slice(0,60);
+    if (fields.amount) $("expense-amount").value = fields.amount;
+    if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
+    $("expense-category").value = fields.category;
+    $("expense-note").value = ("OCR: " + rawText.replace(/\\s+/g," ").trim()).slice(0,140);
+    const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
+    setScanStatus(found.length ? "Read " + found.join(", ") + ". Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. Please review the note.");
+  } catch (error) {
+    setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("scan-qr-btn").addEventListener("click", async () => {
+  const button = $("scan-qr-btn");
+  button.disabled = true;
+  try {
+    const file = await getSelectedScanImage();
+    setScanStatus("Reading QR code…");
+    const { default: jsQR } = await import("https://esm.sh/jsqr@1.4.0");
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(bitmap, 0, 0);
+    const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    bitmap.close?.();
+    if (!decoded?.data) throw new Error("No QR code found. Try a sharper image with the full QR visible.");
+    $("expense-note").value = ("QR: " + decoded.data).slice(0,140);
+    setScanStatus("QR content read. It has been placed in Note only; verify it yourself. No payment was initiated.");
+  } catch (error) {
+    setScanStatus(error.message || "QR scan failed. Please try another image.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function showToast(message, isError=false) {
   const toast=$("toast"); toast.textContent=message; toast.classList.toggle("error",isError); toast.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);
