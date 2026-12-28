@@ -323,7 +323,7 @@ initAuth({
     saveExpenses(expenses, user.id);
     render();
     const name=user.user_metadata?.full_name||user.user_metadata?.name||"";
-    $("profile-name").value=name;
+    $("profile-name").value=name;\n    await refreshProfileAvatar(user);
     $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
@@ -336,6 +336,64 @@ initAuth({
 });
 
 
+// Mobile navigation: desktop sidebar remains unchanged.
+const appShell=$(".app-shell");
+const mobileMenuButton=$("mobile-menu-toggle");
+function closeMobileMenu(){
+  appShell.classList.remove("mobile-nav-open");
+  mobileMenuButton.setAttribute("aria-expanded","false");
+  mobileMenuButton.setAttribute("aria-label","Open navigation menu");
+}
+mobileMenuButton.addEventListener("click",()=>{
+  const open=appShell.classList.toggle("mobile-nav-open");
+  mobileMenuButton.setAttribute("aria-expanded",String(open));
+  mobileMenuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+});
+document.querySelectorAll("#app-sidebar .nav-link").forEach(link=>link.addEventListener("click",closeMobileMenu));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMobileMenu();});
+
+// Private profile image stored in the user's own Supabase Storage folder.
+function initials(name){
+  return (name||"PT").trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||"").join("")||"PT";
+}
+async function refreshProfileAvatar(user){
+  const name=user?.user_metadata?.full_name||user?.user_metadata?.name||"Account";
+  $("topbar-user-name").textContent=name;
+  $("topbar-avatar").textContent=initials(name);
+  $("profile-photo-preview").textContent=initials(name);
+  const path=user?.user_metadata?.avatar_path;
+  if(!path)return;
+  const {data,error}=await supabase.storage.from("profile-photos").createSignedUrl(path,3600);
+  if(error){console.warn("Could not load profile photo:",error.message);return;}
+  const url=data?.signedUrl;
+  if(!url)return;
+  $("topbar-avatar").innerHTML="";
+  const topImage=document.createElement("img");topImage.src=url;topImage.alt="Profile photo";$("topbar-avatar").append(topImage);
+  $("profile-photo-preview").innerHTML="";
+  const previewImage=document.createElement("img");previewImage.src=url;previewImage.alt="Profile photo preview";$("profile-photo-preview").append(previewImage);
+}
+$("upload-profile-photo").addEventListener("click",async()=>{
+  const file=$("profile-photo-input").files?.[0];
+  const status=$("profile-photo-status");
+  status.className="profile-photo-status";
+  if(!currentUser){status.textContent="Please sign in again to upload a photo.";status.classList.add("error");return;}
+  if(!file){status.textContent="Choose a photo first.";status.classList.add("error");return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Choose a JPG, PNG or WebP image.";status.classList.add("error");return;}
+  if(file.size>3*1024*1024){status.textContent="Choose an image smaller than 3 MB.";status.classList.add("error");return;}
+  const button=$("upload-profile-photo");button.disabled=true;status.textContent="Uploading securely…";
+  try{
+    const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=currentUser.id+"/avatar."+extension;
+    const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+    if(uploadError)throw uploadError;
+    const {error:updateError}=await supabase.auth.updateUser({data:{avatar_path:path}});
+    if(updateError)throw updateError;
+    const {data:sessionData}=await supabase.auth.getUser();
+    await refreshProfileAvatar(sessionData.user||currentUser);
+    status.textContent="Profile photo saved to your account.";
+  }catch(error){status.textContent=error.message||"Photo upload failed.";status.classList.add("error");}
+  finally{button.disabled=false;}
+});
 // Account settings: profile, password, logout and secure server-side deletion.
 function setSettingsStatus(message, kind="success") {
   const node=$("settings-status");node.textContent=message;node.className="settings-status "+kind;
@@ -346,7 +404,7 @@ $("profile-form").addEventListener("submit",async event=>{
   if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
   const {error}=await supabase.auth.updateUser({data:{full_name:fullName}});
   if(error){setSettingsStatus(error.message,"error");return;}
-  setSettingsStatus("Your profile name has been updated.");
+  const {data:userData}=await supabase.auth.getUser();\n  await refreshProfileAvatar(userData.user);\n  setSettingsStatus("Your profile name has been updated.");
 });
 $("password-form").addEventListener("submit",async event=>{
   event.preventDefault();
