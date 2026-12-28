@@ -31,6 +31,7 @@ function setMode(nextMode) {
     input.disabled = !visible;
     input.required = visible;
   });
+  document.getElementById("auth-options").hidden = mode !== "login";
   showMessage("");
 }
 function showApp(user) {
@@ -48,6 +49,24 @@ function showAuth() {
 }
 
 export function initAuth({ onLogin, onLogout }) {
+  const remember = document.getElementById("auth-remember");
+  const savedRemember = localStorage.getItem("pockettrack_remember_me");
+  remember.checked = savedRemember === null ? true : savedRemember === "true";
+  remember.addEventListener("change", () => {
+    localStorage.setItem("pockettrack_remember_me", String(remember.checked));
+  });
+
+  document.querySelectorAll("[data-password-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      button.textContent = reveal ? "Hide" : "Show";
+      button.setAttribute("aria-pressed", String(reveal));
+      button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    });
+  });
+
   document.getElementById("auth-switch").addEventListener("click", () => {
     setMode(mode === "login" ? "signup" : "login");
   });
@@ -77,6 +96,7 @@ export function initAuth({ onLogin, onLogout }) {
     const fullName = document.getElementById("auth-full-name").value.trim();
     const confirmPassword = document.getElementById("auth-confirm-password").value;
     const submit = document.getElementById("auth-submit");
+    if (mode === "login") localStorage.setItem("pockettrack_remember_me", String(remember.checked));
     submit.disabled = true;
     showMessage(mode === "login" ? "Signing in…" : "Creating your account…");
     try {
