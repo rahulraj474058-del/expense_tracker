@@ -149,15 +149,17 @@
             <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
             <div class="receipt-scan-tools" aria-label="Receipt and QR scanner">
               <div class="scan-tools-heading"><div><strong>Smart Scan</strong><small>Read a receipt or QR code before saving</small></div><span class="scan-chip">OCR</span></div>
-              <label class="scan-file-label" for="receipt-image">Choose image or use your phone camera</label>
-              <input id="receipt-image" type="file" accept="image/*" capture="environment">
+              <input id="receipt-image" type="file" accept="image/*" hidden>
+              <div class="scan-source-actions" aria-label="Choose a scan method">
+                <button class="secondary-button" id="camera-receipt-btn" type="button">📷 Camera</button>
+                <button class="secondary-button" id="upload-receipt-btn" type="button">⬆ Upload</button>
+                <button class="primary-button" id="start-qr-camera-btn" type="button">▦ QR Scanner</button>
+              </div>
+              <small class="scan-source-hint">Take a receipt photo, upload an existing image, or scan a QR code live.</small>
               <div class="scan-actions">
                 <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt (OCR)</button>
                 <button class="secondary-button" id="scan-qr-btn" type="button">Read QR image</button>
-              </div>
-              <div class="scan-actions">
-                <button class="secondary-button" id="start-qr-camera-btn" type="button">Open QR camera</button>
-                <button class="secondary-button" id="stop-qr-camera-btn" type="button" hidden>Stop camera</button>
+                <button class="secondary-button" id="stop-qr-camera-btn" type="button" hidden>Stop scanner</button>
               </div>
               <div class="qr-camera-panel" id="qr-camera-panel" hidden>
                 <video id="qr-camera-video" autoplay muted playsinline aria-label="Live QR code camera view"></video>
