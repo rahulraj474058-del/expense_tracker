@@ -78,10 +78,15 @@ export function initAuth({ onLogin, onLogout }) {
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: "select_account" } }
+        options: {
+          redirectTo: `${window.location.origin}/`,
+          queryParams: { prompt: "select_account" },
+          skipBrowserRedirect: true
+        }
       });
       if (error) throw error;
       if (!data?.url) throw new Error("Google sign-in is not enabled yet. Please try email login for now.");
+      window.location.assign(data.url);
     } catch (error) {
       const detail = error.message || "Google sign-in could not start. Please try again.";
       showMessage(detail, true);
