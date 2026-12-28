@@ -1,10 +1,11 @@
-import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses } from "./storage.js";
+import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses, loadCloudBudgets, saveCloudBudget } from "./storage.js";
 import { supabase } from "./supabase.js";
 import { initAuth } from "./auth.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
 let currentUser = null;
 let expenses = getExpenses();
+let cloudBudgets = {};
 let editingId = null;
 let toastTimer;
 const $ = id => document.getElementById(id);
@@ -170,8 +171,7 @@ function renderExpenses() {
 function renderBudget() {
   const month = monthFilter.value;
   const spent = expenses.filter(item => item.date.startsWith(month)).reduce((sum,item)=>sum+Number(item.amount),0);
-  let limit = 0;
-  try { limit = Number(localStorage.getItem("pockettrack-budget-" + month)) || 0; } catch {}
+  let limit = Number(currentUser ? cloudBudgets[month] : localStorage.getItem("pockettrack-budget-" + month)) || 0;
   $("budget-amount").value = limit || "";
   $("budget-spent").textContent = formatMoney(spent);
   const remaining = limit - spent;
@@ -251,14 +251,25 @@ $("expense-rows").addEventListener("click",async event=>{
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
 $("close-form").addEventListener("click",()=>{resetForm();});
 $("cancel-edit").addEventListener("click",resetForm);
-monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();});
-$("budget-form").addEventListener("submit",event=>{
+monthFilter.addEventListener("change",async()=>{if(currentUser){try{const budgets=await loadCloudBudgets(supabase,currentUser.id);cloudBudgets=budgets;}catch(error){showToast("Could not load cloud budget: "+error.message,true);}}renderDashboard();renderBudget();});
+$("budget-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const amount=Number($("budget-amount").value);
+  const amount=Number($("budget-amount").value), month=monthFilter.value;
   if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
-  try { localStorage.setItem("pockettrack-budget-" + monthFilter.value,String(amount)); }
-  catch { showToast("Could not save your budget in this browser.",true);return; }
-  renderBudget(); showToast("Monthly budget saved.");
+  const button=$("budget-form").querySelector("button[type=submit]");
+  button.disabled=true;
+  try {
+    if(currentUser){
+      await saveCloudBudget(supabase,currentUser.id,month,amount);
+      cloudBudgets[month]=amount;
+      $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
+    } else {
+      localStorage.setItem("pockettrack-budget-"+month,String(amount));
+      $("budget-hint").textContent="Saved on this browser. Sign in to sync budgets across devices.";
+    }
+    renderBudget();showToast(currentUser?"Monthly budget saved to cloud.":"Monthly budget saved on this device.");
+  } catch(error){showToast("Budget could not be saved: "+error.message,true);}
+  finally{button.disabled=false;}
 });
 $("export-csv-btn").addEventListener("click",()=>{
   const query=searchInput.value.trim().toLowerCase();
@@ -308,13 +319,72 @@ initAuth({
       }
     }
     expenses = cloudItems;
+    cloudBudgets = await loadCloudBudgets(supabase,user.id);
     saveExpenses(expenses, user.id);
     render();
+    const name=user.user_metadata?.full_name||user.user_metadata?.name||"";
+    $("profile-name").value=name;
+    $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
   onLogout: async () => {
     currentUser = null;
+    cloudBudgets = {};
     expenses = [];
     render();
   }
 });
+
+
+// Account settings: profile, password, logout and secure server-side deletion.
+function setSettingsStatus(message, kind="success") {
+  const node=$("settings-status");node.textContent=message;node.className="settings-status "+kind;
+}
+$("profile-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const fullName=$("profile-name").value.trim();
+  if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
+  const {error}=await supabase.auth.updateUser({data:{full_name:fullName}});
+  if(error){setSettingsStatus(error.message,"error");return;}
+  setSettingsStatus("Your profile name has been updated.");
+});
+$("password-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const password=$("new-password").value, confirm=$("confirm-new-password").value;
+  if(password.length<8){setSettingsStatus("Use at least 8 characters for your new password.","error");return;}
+  if(password!==confirm){setSettingsStatus("The passwords do not match.","error");return;}
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){setSettingsStatus(error.message,"error");return;}
+  $("password-form").reset();setSettingsStatus("Your password has been updated.");
+});
+$("settings-signout-btn").addEventListener("click",()=>$("signout-btn").click());
+$("delete-account-btn").addEventListener("click",async()=>{
+  const accepted=confirm("Permanently delete your PocketTrack account and its cloud data? This cannot be undone.");
+  if(!accepted)return;
+  const button=$("delete-account-btn");button.disabled=true;
+  try{
+    const {error}=await supabase.functions.invoke("delete-account",{method:"POST"});
+    if(error)throw error;
+    await supabase.auth.signOut();
+    setSettingsStatus("Your account has been deleted.");
+    currentUser=null;expenses=[];cloudBudgets={};render();
+  }catch(error){setSettingsStatus(error.message||"Account deletion is not configured yet. Please contact support.","error");}
+  finally{button.disabled=false;}
+});
+
+// Keep navigation in-app for dashboard sections and show Settings on request.
+document.querySelectorAll('.sidebar a[href^="#"]').forEach(link=>link.addEventListener("click",()=>{
+  const target=link.getAttribute("href").slice(1);
+  if(target==="settings"){
+    $("settings").hidden=false;
+    $("dashboard").hidden=true;
+    $("expenses").hidden=true;
+    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+  }else{
+    $("settings").hidden=true;
+    $("dashboard").hidden=false;
+    $("expenses").hidden=false;
+    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+    document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}));
