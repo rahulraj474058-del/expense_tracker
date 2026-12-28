@@ -80,7 +80,7 @@ function normalizeReceiptDigits(value) {
 function inferReceiptFields(text) {
   const normalized = normalizeReceiptDigits(text);
   const lines = normalized.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const labelOnly = /^(tax invoice|invoice|receipt|cash memo|bill no|gstin|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)\b?/i;
+  const labelOnly = /^(tax invoice|invoice|receipt|cash memo|bill no|gstin|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)/i;
   const usefulLines = lines.filter(line => !labelOnly.test(line));
   const title = usefulLines.find(line => /[a-zअ-ह]{2,}/i.test(line) && line.length <= 60);
   const totalMatch = normalized.match(/(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)\s*[:\-]?\s*(?:₹|rs\.?|inr|रु\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i);
