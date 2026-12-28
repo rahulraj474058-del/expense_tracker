@@ -323,7 +323,8 @@ initAuth({
     saveExpenses(expenses, user.id);
     render();
     const name=user.user_metadata?.full_name||user.user_metadata?.name||"";
-    $("profile-name").value=name;\n    await refreshProfileAvatar(user);
+    $("profile-name").value=name;
+    await refreshProfileAvatar(user);
     $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
@@ -404,7 +405,9 @@ $("profile-form").addEventListener("submit",async event=>{
   if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
   const {error}=await supabase.auth.updateUser({data:{full_name:fullName}});
   if(error){setSettingsStatus(error.message,"error");return;}
-  const {data:userData}=await supabase.auth.getUser();\n  await refreshProfileAvatar(userData.user);\n  setSettingsStatus("Your profile name has been updated.");
+  const {data:userData}=await supabase.auth.getUser();
+  await refreshProfileAvatar(userData.user);
+  setSettingsStatus("Your profile name has been updated.");
 });
 $("password-form").addEventListener("submit",async event=>{
   event.preventDefault();
