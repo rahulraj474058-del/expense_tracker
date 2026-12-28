@@ -517,3 +517,10 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
 /* Dashboard expense entry sits above the monthly budget. */
 .dashboard-expense-panel{position:static;margin:17px 0;max-width:none}
 .transactions-layout{grid-template-columns:minmax(0,1fr)}
+
+
+/* Live QR camera preview */
+.qr-camera-panel{margin-top:10px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.qr-camera-panel[hidden]{display:none}
+.qr-camera-panel video{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:7px;background:#101827}
+.qr-camera-panel small{display:block;margin-top:7px;color:var(--muted);font-size:9px}
