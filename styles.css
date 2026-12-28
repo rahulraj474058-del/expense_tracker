@@ -332,3 +332,16 @@ body[data-theme="dark"] .platform-icon.apple-platform{background:#f1f2f5;color:#
 }
 .landing-footer{width:min(1120px,100%);margin:24px auto 0;padding:16px 12px 4px;border-top:1px solid #34415f;text-align:center;color:#8f9dbb;font-size:10px;letter-spacing:.25px}
 @media(max-width:820px){.landing-footer{margin-top:20px;padding-top:14px}}
+
+
+/* PocketTrack product overview and dual-currency introductory pricing */
+.product-intro{width:100%;margin:16px 0 4px;padding:18px;border:1px solid #3a486b;border-radius:17px;background:linear-gradient(145deg,#192541,#121d34);color:#eaf0ff;box-sizing:border-box}
+.product-kicker,.plan-label{display:block;font-size:9px;font-weight:800;letter-spacing:1.5px;color:#a99aff}
+.product-intro h3{font:800 17px Manrope,sans-serif;margin:8px 0;color:#f5f6ff}
+.product-intro>p{font-size:11px;line-height:1.65;color:#afbdd9;margin:0}
+.product-points{display:flex;flex-wrap:wrap;gap:8px 14px;margin:13px 0;color:#c8d5ef;font-size:10px}
+.plan-preview{padding:13px;border-radius:12px;background:#0d1830;border:1px solid #34415f;display:grid;gap:8px}
+.plan-preview>strong{font-size:16px;color:#8de4c3}
+.plan-prices{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+.plan-prices b{font:800 18px Manrope,sans-serif;color:#f4f6ff}
+.plan-preview small{font-size:9px;line-height:1.55;color:#98a8c8}
