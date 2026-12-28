@@ -724,3 +724,27 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
   .sidebar .sidebar-note,.sidebar .sidebar-footer{display:none!important}
   .main-content{padding:23px 15px 35px;margin-left:0}
 }
+
+
+/* Responsive PocketTrack demo video gallery with accessible playback and audio controls. */
+.demo-video-section{width:min(1120px,calc(100% - 32px));margin:28px auto 24px;padding:clamp(18px,3vw,30px);box-sizing:border-box;border:1px solid #dfe5f2;border-radius:22px;background:linear-gradient(145deg,#f8faff,#eef2ff);box-shadow:0 14px 36px #253a7210}
+.demo-video-heading{text-align:center;max-width:650px;margin:0 auto 22px}
+.demo-video-kicker{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#6554d9}
+.demo-video-heading h2{margin:8px 0;font:800 clamp(22px,3vw,30px)/1.2 Manrope,sans-serif;color:#17233f}
+.demo-video-heading p{margin:0;color:#65718a;font-size:13px;line-height:1.65}
+.demo-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.demo-video-card{min-width:0;overflow:hidden;border:1px solid #dce3f1;border-radius:16px;background:#fff;box-shadow:0 9px 24px #1c2c5010}
+.demo-video-frame{width:100%;aspect-ratio:9/16;max-height:520px;display:grid;place-items:center;overflow:hidden;background:#10182a}
+.demo-video{display:block;width:100%;height:100%;object-fit:contain;background:#10182a}
+.demo-video-info{padding:14px}
+.demo-video-info h3{margin:0 0 5px;color:#1b2742;font:800 14px Manrope,sans-serif}
+.demo-video-info p{margin:0 0 12px;color:#68758d;font-size:11px;line-height:1.5}
+.demo-video-controls{display:flex;gap:8px;flex-wrap:wrap}
+.demo-control-button{flex:1 1 100px;min-height:38px;padding:8px 10px;border:1px solid #d9def0;border-radius:9px;background:#f6f7ff;color:#33416a;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.demo-control-button:hover{background:#eceeff;border-color:#aeb5e7}
+.demo-control-button:focus-visible{outline:3px solid #8273ee;outline-offset:2px}
+.demo-play-button{background:#5545cf;border-color:#5545cf;color:#fff}
+.demo-play-button:hover{background:#4535b8;border-color:#4535b8}
+@media(max-width:900px){.demo-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-video-card:last-child{grid-column:1/-1;max-width:calc(50% - 8px);justify-self:center;width:100%}}
+@media(max-width:600px){.demo-video-section{width:calc(100% - 22px);margin:20px auto;padding:15px;border-radius:17px}.demo-video-grid{grid-template-columns:1fr;gap:14px}.demo-video-card:last-child{grid-column:auto;max-width:none}.demo-video-frame{max-height: min(125vw,620px)}.demo-video-info{padding:13px}.demo-video-heading p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.demo-control-button{transition:none}}
