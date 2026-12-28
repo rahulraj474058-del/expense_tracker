@@ -20,6 +20,50 @@ function setScanStatus(message, isError=false) {
   status.textContent = message;
   status.classList.toggle("error", isError);
 }
+function inferExpenseCategory(text) {
+  const value = String(text || "").toLowerCase();
+  if (/restaurant|cafe|food|hotel|bakery|meal|grocery|supermarket|dairy|sweet shop|pizza|burger|swiggy|zomato|domino|blinkit|zepto/i.test(value)) return "Food";
+  if (/petrol|fuel|uber|ola|taxi|cab|bus|train|metro|railway|parking|toll|rapido|irctc/i.test(value)) return "Transport";
+  if (/pharmacy|medical|clinic|hospital|doctor|medicine|apollo pharmacy|1mg/i.test(value)) return "Health";
+  if (/electricity|water bill|broadband|mobile recharge|internet|gas bill|jio|airtel|vi recharge/i.test(value)) return "Bills";
+  if (/school|bookstore|course|tuition|college|university|exam fee/i.test(value)) return "Education";
+  if (/movie|cinema|netflix|spotify|game|concert|amusement|entertainment/i.test(value)) return "Entertainment";
+  if (/shopping|mall|fashion|clothing|apparel|amazon|flipkart|myntra|retail/i.test(value)) return "Shopping";
+  return "Other";
+}
+function parseQrExpense(raw) {
+  const value = String(raw || "").trim();
+  let params = new URLSearchParams();
+  try {
+    const question = value.includes("?") ? value.slice(value.indexOf("?") + 1) : value;
+    params = new URLSearchParams(question);
+  } catch {}
+  let merchant = params.get("pn") || params.get("name") || "";
+  let amountText = params.get("am") || params.get("amount") || "";
+  let note = params.get("tn") || params.get("note") || params.get("tr") || "";
+  if (value.startsWith("{")) {
+    try {
+      const data = JSON.parse(value);
+      merchant = merchant || data.merchant || data.payeeName || data.name || "";
+      amountText = amountText || data.amount || data.am || "";
+      note = note || data.note || data.description || "";
+    } catch {}
+  }
+  const amount = Number(String(amountText).replace(/[^0-9.]/g, ""));
+  const title = (merchant || note || "QR payment").trim().slice(0,60);
+  const category = inferExpenseCategory([merchant, note, params.get("pa") || "", value].join(" "));
+  return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note };
+}
+function applyQrExpense(raw) {
+  const fields = parseQrExpense(raw);
+  $("expense-title").value = fields.title;
+  if (fields.amount) $("expense-amount").value = fields.amount.toFixed(2);
+  $("expense-date").value = todayISO();
+  $("expense-category").value = fields.category;
+  $("expense-note").value = ("QR: " + [fields.note, raw].filter(Boolean).join(" | ")).slice(0,140);
+  const detected = [fields.amount ? "amount" : "", fields.category !== "Other" ? fields.category + " category" : "category suggestion"].filter(Boolean).join(" and ");
+  setScanStatus("QR details read. " + detected + " filled where available. Please verify the merchant, amount and category before saving. No payment was initiated.");
+}
 function inferReceiptFields(text) {
   const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
   const usefulLines = lines.filter(line => !/^(tax invoice|invoice|receipt|cash memo|bill no|gstin)/i.test(line));
@@ -37,13 +81,7 @@ function inferReceiptFields(text) {
       date = [year,month.padStart(2,"0"),day.padStart(2,"0")].join("-");
     }
   }
-  const lower = text.toLowerCase();
-  const category = /restaurant|cafe|food|hotel|bakery|meal/i.test(lower) ? "Food"
-    : /petrol|fuel|uber|ola|taxi|bus|train|metro/i.test(lower) ? "Transport"
-    : /pharmacy|medical|clinic|hospital/i.test(lower) ? "Health"
-    : /electricity|water bill|broadband|mobile recharge/i.test(lower) ? "Bills"
-    : /school|bookstore|course/i.test(lower) ? "Education"
-    : "Other";
+  const category = inferExpenseCategory(text);
   return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
 }
 async function getSelectedScanImage() {
@@ -80,13 +118,30 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+let qrCameraStream = null;
+let qrCameraFrame = null;
+async function loadQrDecoder() {
+  const { default: jsQR } = await import("https://esm.sh/jsqr@1.4.0");
+  return jsQR;
+}
+function stopQrCamera() {
+  if (qrCameraFrame) cancelAnimationFrame(qrCameraFrame);
+  qrCameraFrame = null;
+  if (qrCameraStream) qrCameraStream.getTracks().forEach(track => track.stop());
+  qrCameraStream = null;
+  const video = $("qr-camera-video");
+  if (video) { video.pause(); video.srcObject = null; }
+  $("qr-camera-panel").hidden = true;
+  $("stop-qr-camera-btn").hidden = true;
+  $("start-qr-camera-btn").disabled = false;
+}
 $("scan-qr-btn").addEventListener("click", async () => {
   const button = $("scan-qr-btn");
   button.disabled = true;
   try {
     const file = await getSelectedScanImage();
-    setScanStatus("Reading QR code…");
-    const { default: jsQR } = await import("https://esm.sh/jsqr@1.4.0");
+    setScanStatus("Reading QR code from image…");
+    const jsQR = await loadQrDecoder();
     const bitmap = await createImageBitmap(file);
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -95,14 +150,55 @@ $("scan-qr-btn").addEventListener("click", async () => {
     const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
     bitmap.close?.();
     if (!decoded?.data) throw new Error("No QR code found. Try a sharper image with the full QR visible.");
-    $("expense-note").value = ("QR: " + decoded.data).slice(0,140);
-    setScanStatus("QR content read. It has been placed in Note only; verify it yourself. No payment was initiated.");
+    applyQrExpense(decoded.data);
   } catch (error) {
     setScanStatus(error.message || "QR scan failed. Please try another image.", true);
   } finally {
     button.disabled = false;
   }
 });
+$("start-qr-camera-btn").addEventListener("click", async () => {
+  const button = $("start-qr-camera-btn");
+  button.disabled = true;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Live camera scanning is not available in this browser. Use the image upload option instead.");
+    setScanStatus("Requesting camera permission…");
+    const jsQR = await loadQrDecoder();
+    qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const video = $("qr-camera-video");
+    video.srcObject = qrCameraStream;
+    $("qr-camera-panel").hidden = false;
+    $("stop-qr-camera-btn").hidden = false;
+    await video.play();
+    setScanStatus("Camera is ready. Hold the QR code inside the camera view.");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const scanFrame = () => {
+      if (!qrCameraStream || video.readyState < 2) { qrCameraFrame = requestAnimationFrame(scanFrame); return; }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+      if (decoded?.data) {
+        stopQrCamera();
+        applyQrExpense(decoded.data);
+        return;
+      }
+      qrCameraFrame = requestAnimationFrame(scanFrame);
+    };
+    qrCameraFrame = requestAnimationFrame(scanFrame);
+  } catch (error) {
+    stopQrCamera();
+    setScanStatus(error.message || "Could not start the camera. Check browser camera permission.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("stop-qr-camera-btn").addEventListener("click", () => {
+  stopQrCamera();
+  setScanStatus("QR camera stopped.");
+});
+window.addEventListener("pagehide", stopQrCamera);
 
 function showToast(message, isError=false) {
   const toast=$("toast"); toast.textContent=message; toast.classList.toggle("error",isError); toast.classList.add("show");
