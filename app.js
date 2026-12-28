@@ -99,26 +99,47 @@ function inferReceiptFields(text) {
   const category = inferExpenseCategory(normalized);
   return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
 }
-async function prepareReceiptImage(file) {
+async function prepareReceiptImageVariants(file) {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(2, 2400 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(2.5, 3000 / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) { bitmap.close?.(); return file; }
-  context.drawImage(bitmap, 0, 0, width, height);
+  const makeCanvas = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  };
+  const source = makeCanvas();
+  const sourceContext = source.getContext("2d", { willReadFrequently: true });
+  if (!sourceContext) { bitmap.close?.(); return [file]; }
+  sourceContext.drawImage(bitmap, 0, 0, width, height);
   bitmap.close?.();
-  const image = context.getImageData(0, 0, width, height);
-  for (let i = 0; i < image.data.length; i += 4) {
-    const gray = Math.round(image.data[i] * 0.299 + image.data[i + 1] * 0.587 + image.data[i + 2] * 0.114);
-    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
-    image.data[i] = image.data[i + 1] = image.data[i + 2] = enhanced;
+  const pixels = sourceContext.getImageData(0, 0, width, height);
+  let sum = 0;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const gray = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
+    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray;
+    sum += gray;
   }
-  context.putImageData(image, 0, 0);
-  return canvas;
+  const mean = sum / (pixels.data.length / 4);
+  const contrast = makeCanvas();
+  const contrastContext = contrast.getContext("2d", { willReadFrequently: true });
+  const threshold = makeCanvas();
+  const thresholdContext = threshold.getContext("2d", { willReadFrequently: true });
+  const contrastPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
+  const thresholdPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const gray = pixels.data[i];
+    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.55 + 128));
+    contrastPixels.data[i] = contrastPixels.data[i + 1] = contrastPixels.data[i + 2] = enhanced;
+    const cutoff = Math.max(105, Math.min(190, mean * 0.92));
+    const binary = gray < cutoff ? 0 : 255;
+    thresholdPixels.data[i] = thresholdPixels.data[i + 1] = thresholdPixels.data[i + 2] = binary;
+  }
+  contrastContext.putImageData(contrastPixels, 0, 0);
+  thresholdContext.putImageData(thresholdPixels, 0, 0);
+  return [source, contrast, threshold];
 }
 async function getSelectedScanImage() {
   const file = $("receipt-image").files?.[0];
@@ -136,10 +157,23 @@ function openReceiptPicker(useCamera) {
 }
 $("camera-receipt-btn").addEventListener("click", () => openReceiptPicker(true));
 $("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false));
+function clearReceiptImage(message = "Selected receipt image removed. Choose Camera or Upload to add another image.") {
+  $("receipt-image").value = "";
+  $("receipt-file-name").textContent = "";
+  $("receipt-file-row").hidden = true;
+  setScanStatus(message);
+}
 $("receipt-image").addEventListener("change", () => {
   const file = $("receipt-image").files?.[0];
-  if (file) setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
+  if (file) {
+    $("receipt-file-name").textContent = file.name;
+    $("receipt-file-row").hidden = false;
+    setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
+  } else {
+    clearReceiptImage("No image selected. Choose Camera or Upload to add a receipt.");
+  }
 });
+$("clear-receipt-image-btn").addEventListener("click", () => clearReceiptImage());
 $("scan-receipt-btn").addEventListener("click", async () => {
   const button = $("scan-receipt-btn");
   button.disabled = true;
@@ -149,12 +183,20 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     if (!receiptOcrWorker) {
       const { createWorker } = await import("https://esm.sh/tesseract.js@6");
       receiptOcrWorker = await createWorker("eng+hin");
-      await receiptOcrWorker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
     }
-    const preparedImage = await prepareReceiptImage(file);
-    const result = await receiptOcrWorker.recognize(preparedImage);
-    const rawText = result.data.text || "";
-    if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image.");
+    const imageVariants = await prepareReceiptImageVariants(file);
+    let bestResult = null;
+    const pageModes = ["6", "11", "6"];
+    for (let index = 0; index < imageVariants.length; index++) {
+      await receiptOcrWorker.setParameters({ tessedit_pageseg_mode: pageModes[index] || "6", preserve_interword_spaces: "1" });
+      const attempt = await receiptOcrWorker.recognize(imageVariants[index]);
+      const text = String(attempt.data.text || "").trim();
+      const confidence = Number(attempt.data.confidence) || 0;
+      const score = confidence + Math.min(text.length, 500) * 0.02;
+      if (text && (!bestResult || score > bestResult.score)) bestResult = { text, score, confidence };
+    }
+    const rawText = bestResult?.text || "";
+    if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image with the full receipt visible.");
     const fields = inferReceiptFields(rawText);
     if (fields.title) $("expense-title").value = fields.title.slice(0,60);
     if (fields.amount) $("expense-amount").value = fields.amount;
