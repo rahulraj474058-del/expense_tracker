@@ -64,3 +64,22 @@ export async function syncCloudExpenses(supabase, expenses, userId) {
     if (error) throw error;
   }
 }
+
+
+export async function loadCloudBudgets(supabase, userId) {
+  const { data, error } = await supabase.from("monthly_budgets")
+    .select("budget_month,amount")
+    .eq("user_id", userId);
+  if (error) throw error;
+  return Object.fromEntries((data || []).map(row => [row.budget_month, Number(row.amount)]));
+}
+
+export async function saveCloudBudget(supabase, userId, month, amount) {
+  const { error } = await supabase.from("monthly_budgets").upsert({
+    user_id: userId,
+    budget_month: month,
+    amount: Number(amount),
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id,budget_month" });
+  if (error) throw error;
+}
