@@ -170,6 +170,10 @@
                 <button class="primary-button" id="start-qr-camera-btn" type="button">▦ QR Scanner</button>
               </div>
               <small class="scan-source-hint">Take a receipt photo, upload an existing image, or scan a QR code live.</small>
+              <div class="receipt-file-row" id="receipt-file-row" hidden>
+                <span class="receipt-file-name" id="receipt-file-name" aria-live="polite"></span>
+                <button class="cancel-button receipt-clear-button" id="clear-receipt-image-btn" type="button">Cancel / Remove photo</button>
+              </div>
               <div class="scan-actions">
                 <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt (OCR)</button>
                 <button class="secondary-button" id="scan-qr-btn" type="button">Read QR image</button>
