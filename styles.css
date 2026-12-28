@@ -554,3 +554,6 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
 .profile-phone-field .iti__dropdown-content{z-index:30;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(20,20,50,.16)}
 .profile-phone-field .iti__search-input{width:calc(100% - 16px);margin:8px}
 .profile-phone-hint{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:-4px}
+
+/* Postal PIN field */
+#profile-pin-code{letter-spacing:.3px}
