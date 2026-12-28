@@ -475,3 +475,40 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
   .auth-showcase .pt3d-stage{order:10}
   .auth-showcase .visual-gallery{order:11}
 }
+
+
+/* Mobile-only compact navigation and profile identity */
+.topbar-profile{display:flex;align-items:center;gap:8px;min-width:0}
+.topbar-user-name{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;color:var(--ink)}
+.avatar{overflow:hidden;flex:none}
+.avatar img,.profile-photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.mobile-menu-toggle{display:none;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--white);align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.mobile-menu-toggle span{width:17px;height:2px;border-radius:2px;background:var(--ink);display:block}
+.profile-photo-editor{display:flex;align-items:center;gap:16px;margin:18px 0 20px}
+.profile-photo-preview{width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#eceaff;color:var(--purple);font-size:20px;font-weight:800}
+.profile-photo-controls{display:grid;gap:7px;min-width:0}
+.profile-photo-controls label{font-size:11px;font-weight:700;color:var(--ink)}
+.profile-photo-controls input{max-width:100%;font-size:11px}
+.profile-photo-controls small,.profile-photo-status{font-size:10px;color:var(--muted);margin:0}
+.profile-photo-controls .secondary-button{justify-self:start}
+.profile-photo-status.error{color:var(--red)}
+@media(max-width:650px){
+  .app-shell{position:relative}
+  .app-shell .sidebar{display:none;position:fixed;inset:0 auto 0 0;width:min(290px,84vw);height:100dvh;padding:24px 18px;flex-direction:column;align-items:stretch;overflow-y:auto;z-index:20;box-shadow:18px 0 45px rgba(25,35,55,.18);border-right:1px solid var(--line);border-bottom:0}
+  .app-shell.mobile-nav-open .sidebar{display:flex}
+  .app-shell .sidebar .brand{justify-content:flex-start;margin:0 0 30px}
+  .app-shell .sidebar .brand>span:last-child{display:inline}
+  .app-shell .sidebar .side-label{display:block;font-size:10px;margin:12px 0 8px 10px}
+  .app-shell .sidebar .nav-link{display:flex;font-size:12px;justify-content:flex-start;padding:12px 13px}
+  .app-shell .sidebar .nav-link span{font-size:18px}
+  .app-shell .sidebar .sidebar-note{display:block;margin-top:22px}
+  .app-shell .sidebar .sidebar-footer{display:flex;margin-top:18px}
+  .mobile-menu-toggle{display:flex}
+  .topbar-right{gap:8px}
+  .topbar-right .topbar-profile{gap:6px}
+  .topbar-user-name{max-width:76px;font-size:10px}
+  .topbar-right #signout-btn{padding:8px 9px;font-size:10px}
+  .topbar-right .theme-control{display:none}
+  .topbar-right .local-pill{display:none}
+  .profile-photo-editor{align-items:flex-start}
+}
