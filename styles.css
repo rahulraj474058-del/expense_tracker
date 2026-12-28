@@ -557,3 +557,9 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
 
 /* Postal PIN field */
 #profile-pin-code{letter-spacing:.3px}
+
+
+/* Smart Scan is intended for touch devices; keep it on phones and tablets, hide on desktop/laptop layouts. */
+@media (min-width: 1100px) {
+  .receipt-scan-tools { display: none !important; }
+}
