@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Confirm account deletion — PocketTrack</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--page,#f5f6fb)}
+    .delete-confirm-card{width:min(480px,100%);padding:28px;border:1px solid var(--line,#ddd);border-radius:18px;background:var(--white,#fff);box-shadow:0 18px 55px #18204416;text-align:center}
+    .delete-confirm-card h1{font-size:23px}.delete-confirm-card p{color:var(--muted,#687086);line-height:1.6}
+    #confirm-status{font-weight:600}.delete-confirm-card a{color:var(--purple,#6548e8)}
+  </style>
+</head>
+<body>
+  <main class="delete-confirm-card">
+    <h1>PocketTrack account deletion</h1>
+    <p id="confirm-status" role="status" aria-live="polite">Verifying your confirmation link…</p>
+    <p><a href="/">Return to PocketTrack</a></p>
+  </main>
+  <script type="module">
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase.js";
+    const status = document.getElementById("confirm-status");
+    const token = new URLSearchParams(location.search).get("token") || "";
+    if (!token) {
+      status.textContent = "This confirmation link is missing its token. Please request a new email from Settings.";
+    } else {
+      try {
+        const response = await fetch(SUPABASE_URL + "/functions/v1/confirm-account-deletion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+          body: JSON.stringify({ token })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Confirmation failed.");
+        status.textContent = "Your account deletion is confirmed. Your account and associated cloud data have been deleted.";
+        history.replaceState({}, "", location.pathname);
+      } catch (error) {
+        status.textContent = error.message || "Could not confirm deletion. Please request a new email or contact support.";
+      }
+    }
+  </script>
+</body>
+</html>
