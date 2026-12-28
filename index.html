@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A polished, local-first personal expense tracker with monthly budgets, analytics and CSV export.">
+  <meta name="description" content="A personal expense tracker with Supabase account sync, monthly budgets, analytics and CSV export.">
   <title>PocketTrack — Expense Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
         <strong>Small steps add up.</strong>
         <p>Keep an eye on your daily spending and make every rupee count.</p>
       </div>
-      <div class="sidebar-footer"><span class="status-dot"></span> Your data is saved on this device</div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Your expenses sync with your account</div>
     </aside>
 
     <main class="main-content">
@@ -73,7 +73,7 @@
           <form id="budget-form" class="budget-form">
             <label for="budget-amount">Monthly limit (₹)</label>
             <div class="budget-input-row"><input id="budget-amount" type="number" min="1" max="100000000" step="1" placeholder="e.g. 15000" required><button class="primary-button" type="submit">Save budget</button></div>
-            <p class="budget-hint">Your budget is saved privately in this browser.</p>
+            <p class="budget-hint">Signed-in budgets sync to your account. Guest budgets stay on this device.</p>
           </form>
         </article>
 
@@ -102,7 +102,7 @@
               <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
               <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
               <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
-              <p class="form-hint">Your entries are stored in this browser using Local Storage.</p>
+              <p class="form-hint">Signed-in expenses sync to your account; this browser keeps a local working copy.</p>
             </form>
           </aside>
         </div>
