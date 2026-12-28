@@ -163,3 +163,10 @@ body[data-theme="dark"] .platform-icon.apple-platform{background:#f1f2f5;color:#
 /* Refine Google branding scale on the sign-in preview */
 .google-button svg{width:16px;height:16px}
 .platform-icon.google-platform svg{width:19px;height:19px}
+
+
+/* Signup-only fields */
+.auth-card #auth-full-name-field[hidden],
+.auth-card #auth-confirm-password-field[hidden]{display:none}
+.auth-card #auth-full-name-field:not([hidden]),
+.auth-card #auth-confirm-password-field:not([hidden]){display:block}
