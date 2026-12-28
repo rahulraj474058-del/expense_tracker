@@ -563,3 +563,28 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
 @media (min-width: 1100px) {
   .receipt-scan-tools { display: none !important; }
 }
+
+/* Reduced-motion presentation: preserve the 3D composition without continuous movement. */
+@media (prefers-reduced-motion: reduce) {
+  .auth-card *, .auth-showcase *,
+  .pt3d-dashboard, .pt3d-chart i, .pt3d-orbit, .pt3d-coin,
+  .pt3d-shadow, .pt3d-progress i, .pt3d-ring, .pt3d-float-tag,
+  .pt3d-halo, .pt3d-expense-card, .shopping-bag, .trend-art i {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .pt3d-dashboard {
+    transform: perspective(900px) rotateX(12deg) rotateY(-14deg) rotateZ(-3deg) !important;
+    box-shadow: 22px 30px 55px #293f8b30, -8px -8px 24px #ffffffb8;
+  }
+  .pt3d-orbit { transform: rotate(-22deg) !important; }
+  .pt3d-coin { transform: none !important; }
+  .pt3d-shadow { transform: none !important; opacity: .7 !important; }
+  .pt3d-progress i { width: 72% !important; }
+  .pt3d-ring { transform: none !important; }
+  .pt3d-float-tag { transform: none !important; }
+  .pt3d-halo { transform: none !important; opacity: .8 !important; }
+  .pt3d-expense-card { transform: rotate(5deg) !important; }
+  .pt3d-chart i, .trend-art i { filter: none !important; transform: none !important; }
+}
