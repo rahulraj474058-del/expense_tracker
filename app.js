@@ -274,7 +274,16 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     const useHandwritingResult = Boolean(handwritingText && /[\u0900-\u097F]/.test(handwritingText));
     const rawText = useHandwritingResult ? handwritingText : tesseractText;
     if (!rawText.trim()) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
-    const fields = inferReceiptFields(rawText);
+    const tesseractFields = inferReceiptFields(tesseractText);
+    const handwritingFields = handwritingText ? inferReceiptFields(handwritingText) : {};
+    const fields = {
+      title: handwritingFields.title || tesseractFields.title,
+      amount: handwritingFields.amount || tesseractFields.amount,
+      date: handwritingFields.date || tesseractFields.date,
+      category: handwritingFields.category && handwritingFields.category !== "Other"
+        ? handwritingFields.category
+        : tesseractFields.category
+    };
     if (fields.title) $("expense-title").value = fields.title.slice(0,60);
     if (fields.amount) $("expense-amount").value = fields.amount;
     if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
