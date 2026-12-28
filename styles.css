@@ -428,3 +428,50 @@ body[data-theme="dark"] .receipt-scan-tools input[type=file]{background:var(--wh
 .settings-status.success{color:var(--green)}
 @media(max-width:750px){.settings-grid{grid-template-columns:1fr}}
 @media(max-width:900px){.sidebar{overflow-y:auto}.sidebar-note{margin-top:20px}}
+
+/* Mobile navigation: keep information and account links reachable. */
+@media(max-width:650px){
+  .sidebar{
+    height:auto;
+    min-height:58px;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:7px;
+    overflow:visible;
+  }
+  .sidebar .brand{
+    flex:0 0 100%;
+    margin:0 0 3px;
+  }
+  .sidebar .nav-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    min-height:34px;
+    padding:7px 9px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    font-size:10px;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  .sidebar .nav-link span{font-size:13px}
+}
+
+/* On phones, place sign-in immediately below the main promise/headline. */
+@media(max-width:820px){
+  .auth-layout{display:flex;flex-direction:column;align-items:stretch}
+  .auth-showcase{display:contents}
+  .auth-showcase .auth-brand{order:1}
+  .auth-showcase .product-intro{order:2}
+  .auth-showcase > .eyebrow{order:3}
+  .auth-showcase .showcase-title{order:4}
+  .auth-card{order:5;width:100%;max-width:none;margin:0 0 8px}
+  .auth-showcase .showcase-copy{order:6}
+  .auth-showcase .platform-heading{order:7}
+  .auth-showcase .platform-grid{order:8}
+  .auth-showcase .showcase-footnote{order:9}
+  .auth-showcase .pt3d-stage{order:10}
+  .auth-showcase .visual-gallery{order:11}
+}
