@@ -815,3 +815,67 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
   .demo-video-frame{height:300px;max-height:300px}
   .demo-video-info{padding:11px}
 }
+
+
+/* Native landscape video players beside the animated sign-in showcase. */
+.auth-layout{
+  grid-template-rows:auto auto;
+  align-items:start;
+}
+.demo-video-section{
+  grid-column:2;
+  grid-row:2;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.demo-video-stack{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  width:100%;
+}
+.demo-video-player{
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #dce3f1;
+  border-radius:13px;
+  background:#0c1424;
+  box-shadow:0 8px 22px rgba(22,35,65,.12);
+}
+.demo-video{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  object-fit:contain;
+  background:#0c1424;
+}
+@media(max-width:820px){
+  .auth-layout{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    gap:22px;
+  }
+  .demo-video-section{
+    grid-column:1;
+    grid-row:3;
+    width:100%;
+    max-width:520px;
+    justify-self:center;
+  }
+  .demo-video-stack{gap:14px}
+  .demo-video-player{border-radius:11px}
+  .demo-video{aspect-ratio:16/9}
+}
+@media(max-width:480px){
+  .demo-video-section{width:100%}
+  .demo-video-stack{gap:12px}
+  .demo-video{aspect-ratio:16/9}
+}
