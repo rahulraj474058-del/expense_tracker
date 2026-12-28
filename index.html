@@ -8,46 +8,142 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <section class="auth-screen" id="auth-screen">
-    <div class="auth-card">
-      <a class="brand auth-brand" href="#"><span class="brand-mark">P</span><span>PocketTrack</span></a>
-      <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
-      <h1 id="auth-title">Welcome back</h1>
-      <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
-      <form id="auth-form">
-        <label for="auth-email">Email address</label>
-        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
-        <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
-      </form>
-      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
-      <p class="auth-privacy">Your account and expenses are protected by Supabase authentication.</p>
+    <section class="subscription-banner" aria-label="PocketTrack introductory subscription">
+      <span class="subscription-kicker">LIMITED INTRODUCTORY OFFER</span>
+      <strong><span>1 MONTH FREE</span><i>→</i><b>$1/month</b><b>≈ ₹90/month</b></strong>
+      <small>Try PocketTrack free for your first month. Approximate INR equivalent; exchange rates may change. Subscription billing is not active yet.</small>
+    </section>
+    <div class="auth-layout">
+      <section class="auth-showcase" aria-label="PocketTrack apps">
+        <a class="brand auth-brand" href="#"><svg class="pockettrack-logo" viewBox="0 0 48 48" role="img" aria-label="PocketTrack logo"><defs><linearGradient id="ptLogo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2878ff"/><stop offset="1" stop-color="#7845ed"/></linearGradient></defs><rect x="4" y="9" width="35" height="31" rx="9" fill="url(#ptLogo)"/><path d="M10 9V6a3 3 0 0 1 3-3h23a4 4 0 0 1 4 4v6" fill="none" stroke="#312c91" stroke-width="3"/><path d="M32 17h10a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H32a8 8 0 0 1 0-16Z" fill="#fff"/><circle cx="35" cy="25" r="2.5" fill="#6748ed"/></svg><span class="brand-copy"><strong>PocketTrack</strong><small>Track · Plan · Grow</small></span></a>
+        <section class="product-intro" aria-label="PocketTrack product and subscription">
+          <span class="product-kicker">MEET POCKETTRACK</span>
+          <h3>Your everyday money, made clearer.</h3>
+          <p>Track expenses, set monthly budgets, review spending insights and organise bills in one simple place. On supported Android phones, iPhone and tablets, use built-in camera scanning, receipt OCR and QR scanning to capture expense details and review them before saving.</p>
+          <div class="product-points"><span>✓ Expense tracking</span><span>✓ Monthly budgets</span><span>✓ Spending insights</span><span>✓ Mobile camera, receipt OCR &amp; QR scan</span></div>
+        </section>
+        <p class="eyebrow">ONE SIMPLE WAY TO MANAGE MONEY</p>
+        <h1 class="showcase-title">Your money.<br><span>Your clarity.</span></h1>
+        <p class="showcase-copy">Track expenses, manage monthly budgets and stay in control — wherever you are.</p>
+        <div class="platform-heading"><span>GET POCKETTRACK</span><span class="platform-note">Apps coming soon</span></div>
+        <div class="platform-grid">
+          <article class="platform-card"><span class="platform-icon google-platform"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.7c3.9-3.6 6-8.8 6-14.8Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.9a12 12 0 0 1 0-7.8v-5.2H5.9a20 20 0 0 0 0 18.2l6.9-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.9 14.9l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg></span><span><strong>Google Play</strong><small>Android app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon windows-platform"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#F25022" d="M4 8.2 21 5.9v16.4H4z"/><path fill="#7FBA00" d="M23 5.6 44 2.7v19.6H23z"/><path fill="#00A4EF" d="M4 24h17v16.4L4 38.1z"/><path fill="#FFB900" d="M23 24h21v19.3L23 40.4z"/></svg></span><span><strong>Windows</strong><small>Desktop app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon apple-platform"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M32.8 25.5c0-5 4.1-7.4 4.3-7.5-2.3-3.4-5.9-3.9-7.2-4-3-.3-5.8 1.8-7.3 1.8s-3.8-1.8-6.3-1.7c-3.2 0-6.2 1.9-7.8 4.8-3.3 5.8-.8 14.4 2.3 19.1 1.5 2.3 3.3 4.9 5.7 4.8 2.3-.1 3.2-1.6 6-1.6s3.6 1.6 6.1 1.5c2.5 0 4.1-2.3 5.6-4.6 1.8-2.6 2.5-5.2 2.5-5.3-.1 0-4.9-1.9-4.9-7.3ZM28 10.8c1.3-1.6 2.2-3.8 1.9-6-1.9.1-4.2 1.3-5.5 2.9-1.2 1.4-2.3 3.7-2 5.8 2.1.2 4.2-1 5.6-2.7Z"/></svg></span><span><strong>macOS</strong><small>Mac app</small></span><em>Coming soon</em></article>
+          <article class="platform-card"><span class="platform-icon apple-platform"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M32.8 25.5c0-5 4.1-7.4 4.3-7.5-2.3-3.4-5.9-3.9-7.2-4-3-.3-5.8 1.8-7.3 1.8s-3.8-1.8-6.3-1.7c-3.2 0-6.2 1.9-7.8 4.8-3.3 5.8-.8 14.4 2.3 19.1 1.5 2.3 3.3 4.9 5.7 4.8 2.3-.1 3.2-1.6 6-1.6s3.6 1.6 6.1 1.5c2.5 0 4.1-2.3 5.6-4.6 1.8-2.6 2.5-5.2 2.5-5.3-.1 0-4.9-1.9-4.9-7.3ZM28 10.8c1.3-1.6 2.2-3.8 1.9-6-1.9.1-4.2 1.3-5.5 2.9-1.2 1.4-2.3 3.7-2 5.8 2.1.2 4.2-1 5.6-2.7Z"/></svg></span><span><strong>App Store</strong><small>iPhone app</small></span><em>Coming soon</em></article>
+        </div>
+        <p class="showcase-footnote">The web app is available now. Store links will appear here after each official release.</p>
+      <div class="pt3d-stage" aria-label="PocketTrack 3D finance dashboard illustration">
+          <div class="pt3d-halo halo-a"></div><div class="pt3d-halo halo-b"></div>
+          <div class="pt3d-orbit"></div>
+          <div class="pt3d-coin coin-one">₹</div><div class="pt3d-coin coin-two">✓</div><div class="pt3d-coin coin-three">✦</div>
+          <div class="pt3d-dashboard">
+            <div class="pt3d-top"><span class="pt3d-dot"></span><span class="pt3d-dot"></span><span class="pt3d-dot"></span><b>POCKETTRACK</b><span class="pt3d-avatar">P</span></div>
+            <div class="pt3d-greeting"><small>YOUR FINANCE SNAPSHOT</small><strong>Money, in focus.</strong><span>Here's your monthly overview</span></div>
+            <div class="pt3d-balance"><span><small>MONTHLY SPENDING</small><b>Stay on track</b></span><span class="pt3d-balance-icon">₹</span></div>
+            <div class="pt3d-metrics"><div><small>Budget progress</small><b>Good momentum</b><div class="pt3d-progress"><i></i></div></div><div class="pt3d-ring"><span>✓</span></div></div>
+            <div class="pt3d-chart-label">Spending activity <em>Last 7 days</em></div>
+            <div class="pt3d-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="pt3d-float-tag tag-left"><span>↗</span><b>Clear insights</b></div><div class="pt3d-float-tag tag-right"><span>✦</span><b>Smart habits</b></div>
+          <div class="pt3d-expense-card" aria-label="Illustrative recent expense receipt"><div class="expense-card-head"><span class="expense-card-icon">↗</span><span><b>Recent expense</b><small>Everyday spending</small></span><strong>− ₹450</strong></div><div class="expense-card-line"><span>🍽️</span><span>Food &amp; dining</span><small>Today</small></div><div class="expense-card-line"><span>🚕</span><span>Transport</span><small>Yesterday</small></div></div>
+          <div class="pt3d-shadow"></div>
+        </div>
+        <section class="visual-gallery" aria-label="PocketTrack feature previews">
+          <article class="visual-tile visual-shopping"><div class="tile-caption"><span>SHOPPING</span><b>Everyday purchases</b></div><div class="shopping-art"><div class="shopping-bag">🛍️</div><div class="receipt"><b>STORE RECEIPT</b><span>Fashion &amp; accessories</span><i></i><i></i><i></i><strong>Total&nbsp; ₹1,249</strong><small>THANK YOU!</small></div></div></article>
+          <article class="visual-tile visual-bills"><div class="tile-caption"><span>MONTHLY BILLS</span><b>Keep due dates in view</b></div><div class="bill-art"><div class="bill-icon">⚡</div><div><b>Electricity</b><small>Paid · Demo bill</small></div><strong>₹1,850</strong><div class="bill-icon">📶</div><div><b>Internet</b><small>Due soon · Demo bill</small></div><strong>₹799</strong></div></article>
+          <article class="visual-tile visual-categories"><div class="tile-caption"><span>DEMO DASHBOARD</span><b>See the bigger picture</b></div><div class="category-art"><div class="donut-art"><span>₹</span></div><div class="category-legend"><span>● Food</span><span>● Shopping</span><span>● Travel</span><span>● Bills</span></div></div></article>
+          <article class="visual-tile visual-trend"><div class="tile-caption"><span>SPENDING TRENDS</span><b>Simple visual insights</b></div><div class="trend-art"><span>Mon</span><i style="--bar:42%"></i><span>Tue</span><i style="--bar:70%"></i><span>Wed</span><i style="--bar:52%"></i><span>Thu</span><i style="--bar:88%"></i><span>Fri</span><i style="--bar:62%"></i><span>Sat</span><i style="--bar:76%"></i></div></article>
+        </section></section>
+      <section class="auth-card" aria-label="Sign in to PocketTrack">
+        <p class="eyebrow">YOUR PERSONAL FINANCE SPACE</p>
+        <h2 id="auth-title">Welcome back</h2>
+        <p class="auth-subtitle" id="auth-subtitle">Sign in to securely access your expenses.</p>
+        <button class="google-button" id="google-signin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.7c3.9-3.6 6-8.8 6-14.8Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.9a12 12 0 0 1 0-7.8v-5.2H5.9a20 20 0 0 0 0 18.2l6.9-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.9 14.9l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>Continue with Google</button>
+        <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+        <form id="auth-form">
+          <div id="auth-full-name-field" hidden>
+            <label for="auth-full-name">Full Name</label>
+            <input id="auth-full-name" type="text" autocomplete="name" maxlength="80" placeholder="Enter your full name" disabled>
+          </div>
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="auth-password">Password</label>
+          <div class="auth-password-wrap">
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+            <button class="password-toggle" type="button" data-password-toggle="auth-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <div id="auth-confirm-password-field" hidden>
+            <label for="auth-confirm-password">Confirm Password</label>
+            <div class="auth-password-wrap">
+              <input id="auth-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password" disabled>
+              <button class="password-toggle" type="button" data-password-toggle="auth-confirm-password" aria-label="Show confirm password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <div class="auth-options" id="auth-options">
+            <label class="remember-option" for="auth-remember"><input id="auth-remember" type="checkbox" checked><span>Remember me</span></label>
+          </div>
+          <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+        <button class="auth-switch" id="auth-switch" type="button">New to PocketTrack? Create an account</button>
+        <p class="auth-privacy">Secure sign-in · Private cloud sync · Your data stays yours.</p>
+
+      </section>
     </div>
+      <section class="pockettrack-promo" aria-labelledby="promo-title">
+        <div class="promo-copy"><span class="promo-kicker">POCKETTRACK FEATURE TOUR</span><h2 id="promo-title">A smarter view of your everyday spending.</h2><p>Explore the tools that help you record expenses, follow budgets and understand your spending.</p><div class="promo-feature-pills"><span>Expense tracking</span><span>Receipt OCR</span><span>QR scan</span><span>Monthly budgets</span></div></div>
+        <div class="promo-stage" role="img" aria-label="Animated illustrative preview of PocketTrack dashboard, receipt scanning, QR scanning, budgets and spending insights">
+          <div class="promo-orbit promo-orbit-one"></div><div class="promo-orbit promo-orbit-two"></div>
+          <div class="promo-phone"><div class="promo-phone-notch"></div><div class="promo-phone-brand">◈ PocketTrack</div><div class="promo-scene promo-scene-dashboard"><small>MONTHLY OVERVIEW</small><strong>Spending at a glance</strong><div class="promo-balance">₹ 12,450</div><div class="promo-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="promo-mini-row"><span>Food &amp; Dining</span><b>₹2,450</b></div><div class="promo-mini-row"><span>Travel</span><b>₹1,200</b></div></div><div class="promo-scene promo-scene-receipt"><span class="promo-scene-icon">▤</span><strong>Receipt scanned</strong><small>Merchant details detected</small><div class="promo-scan-lines"></div><b class="promo-success">✓ Ready to review</b></div><div class="promo-scene promo-scene-qr"><span class="promo-scene-icon">▦</span><strong>QR code detected</strong><small>Expense details captured</small><div class="promo-qr-art">▦ ▦ ▦<br>▦ ▣ ▦<br>▦ ▦ ▦</div><b class="promo-success">✓ Review before saving</b></div><div class="promo-scene promo-scene-budget"><span class="promo-scene-icon">◔</span><strong>Monthly budget</strong><div class="promo-budget-ring"><span>68%</span></div><small>Track your progress</small></div><div class="promo-scene promo-scene-insights"><span class="promo-scene-icon">✦</span><strong>Spending insights</strong><small>See patterns across categories</small><div class="promo-insight-bars"><i></i><i></i><i></i><i></i></div><b class="promo-success">Your money, in focus.</b></div></div>
+          <div class="promo-float promo-float-left"><span>↗</span> Smart overview</div><div class="promo-float promo-float-right"><span>✓</span> Stay on track</div>
+        </div>
+    <p class="promo-disclaimer">Feature preview for illustration. Scanned details can be reviewed before you save them.</p>
+      </section>
+    <section class="auth-insights"><article class="insight-panel"><h2>Smart spending insights</h2><p>Illustrative analytics preview</p><svg viewBox="0 0 500 130" class="mini-analytics-chart" role="img" aria-label="Sample spending trend chart"><path class="insight-trend-line" d="M15 100 80 80 145 91 210 49 275 62 340 30 405 48 480 12" fill="none" stroke="#8f7bff" stroke-width="5" stroke-linecap="round"/><circle class="insight-trend-point" cx="480" cy="12" r="6" fill="#5c8cff"/></svg><small>Sample graphic only — not real account data.</small></article>
+    </section>
+
+    <section class="faq-bottom" aria-label="Frequently asked questions"><div class="faq-heading"><span>NEED A QUICK ANSWER?</span><h2>Frequently asked questions</h2><p>A few things you may want to know about PocketTrack.</p></div><div class="faq-grid">
+      <details><summary>What can I track?</summary><p>Daily expenses, shopping, bills, travel, food and other categories.</p></details>
+      <details><summary>Can I set a monthly budget?</summary><p>Yes. Set a monthly limit and follow your spending progress.</p></details>
+      <details><summary>Can I export my expenses?</summary><p>Yes. Use Export CSV in the Transactions section.</p></details>
+      <details><summary>How can I contact support?</summary><p>Write to pockettrack.support@gmail.com.</p></details>
+    </div></section>
+  <footer class="landing-footer">© 2026 PocketTrack. All Rights Reserved.</footer>
   </section>
   <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="PocketTrack home"><span class="brand-mark">P</span><span>PocketTrack</span></a>
+    <aside class="sidebar" id="app-sidebar">
+      <a class="brand" href="#" aria-label="PocketTrack home"><svg class="pockettrack-logo" viewBox="0 0 48 48" role="img" aria-label="PocketTrack logo"><defs><linearGradient id="ptLogo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2878ff"/><stop offset="1" stop-color="#7845ed"/></linearGradient></defs><rect x="4" y="9" width="35" height="31" rx="9" fill="url(#ptLogo)"/><path d="M10 9V6a3 3 0 0 1 3-3h23a4 4 0 0 1 4 4v6" fill="none" stroke="#312c91" stroke-width="3"/><path d="M32 17h10a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H32a8 8 0 0 1 0-16Z" fill="#fff"/><circle cx="35" cy="25" r="2.5" fill="#6748ed"/></svg><span class="brand-copy"><strong>PocketTrack</strong><small>Track · Plan · Grow</small></span></a>
       <div class="side-label">WORKSPACE</div>
       <a class="nav-link active" href="#dashboard"><span>▦</span> Overview</a>
       <a class="nav-link" href="#expenses"><span>↕</span> Transactions</a>
+      <div class="side-label side-label-secondary">INFORMATION</div>
+      <a class="nav-link legal-nav" href="privacy.html">Privacy Policy</a>
+      <a class="nav-link legal-nav" href="terms.html">Terms of Service</a>
+      <a class="nav-link legal-nav" href="security.html">Security</a>
+      <a class="nav-link legal-nav" href="license.html">License &amp; Ownership</a>
+      <a class="nav-link legal-nav" href="api.html">API Overview</a>
+      <div class="side-label side-label-secondary">ACCOUNT</div>
+      <a class="nav-link" href="#settings"><span>⚙</span> Settings</a>
       <div class="sidebar-note">
         <div class="note-icon">✦</div>
         <strong>Small steps add up.</strong>
         <p>Keep an eye on your daily spending and make every rupee count.</p>
       </div>
-      <div class="sidebar-footer"><span class="status-dot"></span> Your data is saved on this device</div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Your data syncs securely to your account</div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
-        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="avatar">PT</div></div>
+        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="topbar-profile"><span class="avatar" id="topbar-avatar">PT</span><span class="topbar-user-name" id="topbar-user-name">Account</span></div><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar"><span></span><span></span><span></span></button></div>
       </header>
 
       <section id="dashboard" class="dashboard-section">
@@ -63,6 +159,41 @@
         </div>
 
 
+          <aside class="panel form-panel dashboard-expense-panel" id="form-panel">
+            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
+            <div class="receipt-scan-tools" aria-label="Receipt and QR scanner">
+              <div class="scan-tools-heading"><div><strong>Smart Scan</strong><small>Read a receipt or QR code before saving</small></div><span class="scan-chip">OCR</span></div>
+              <input id="receipt-image" type="file" accept="image/*" hidden>
+              <div class="scan-source-actions" aria-label="Choose a scan method">
+                <button class="secondary-button" id="camera-receipt-btn" type="button">📷 Camera</button>
+                <button class="secondary-button" id="upload-receipt-btn" type="button">⬆ Upload</button>
+                <button class="primary-button" id="start-qr-camera-btn" type="button">▦ QR Scanner</button>
+              </div>
+              <small class="scan-source-hint">Take a receipt photo, upload an existing image, or scan a QR code live.</small>
+              <div class="scan-actions">
+                <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt (OCR)</button>
+                <button class="secondary-button" id="scan-qr-btn" type="button">Read QR image</button>
+                <button class="secondary-button" id="stop-qr-camera-btn" type="button" hidden>Stop scanner</button>
+              </div>
+              <div class="qr-camera-panel" id="qr-camera-panel" hidden>
+                <video id="qr-camera-video" autoplay muted playsinline aria-label="Live QR code camera view"></video>
+                <small>Keep the full QR code visible in the frame.</small>
+              </div>
+              <p id="scan-status" class="scan-status" role="status" aria-live="polite">Use OCR for receipts or the QR camera/image scanner for QR codes. Review all detected details before saving.</p>
+            </div>
+            <form id="expense-form" novalidate>
+              <input type="hidden" id="expense-id">
+              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
+              <div class="field-error" id="title-error"></div>
+              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
+                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
+              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
+              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
+              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
+              <p class="form-hint">Your expenses sync to your PocketTrack account when you are signed in.</p>
+            </form>
+          </aside>
+
         <article class="panel budget-panel" aria-labelledby="budget-title">
           <div class="budget-copy">
             <div class="panel-heading"><div><h3 id="budget-title">Monthly budget</h3><p>Set a spending limit and keep your month on track.</p></div><span class="budget-icon">₹</span></div>
@@ -73,7 +204,7 @@
           <form id="budget-form" class="budget-form">
             <label for="budget-amount">Monthly limit (₹)</label>
             <div class="budget-input-row"><input id="budget-amount" type="number" min="1" max="100000000" step="1" placeholder="e.g. 15000" required><button class="primary-button" type="submit">Save budget</button></div>
-            <p class="budget-hint">Your budget is saved privately in this browser.</p>
+            <p class="budget-hint" id="budget-hint">Your budget is saved securely to your PocketTrack account.</p>
           </form>
         </article>
 
@@ -83,6 +214,7 @@
         </div>
       </section>
 
+
       <section class="transactions-section" id="expenses">
         <div class="section-heading transaction-heading"><div><h2>Transactions</h2><p>Manage your everyday expenses.</p></div><div class="heading-actions"><button class="secondary-button" id="export-csv-btn" type="button">↓ Export CSV</button><button class="primary-button" id="new-expense-btn" type="button"><span>＋</span> Add expense</button></div></div>
         <div class="transactions-layout">
@@ -91,31 +223,62 @@
             <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div>
           </article>
 
-          <aside class="panel form-panel" id="form-panel">
-            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
-            <form id="expense-form" novalidate>
-              <input type="hidden" id="expense-id">
-              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
-              <div class="field-error" id="title-error"></div>
-              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
-                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
-              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
-              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
-              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
-              <p class="form-hint">Your entries are stored in this browser using Local Storage.</p>
-            </form>
-          </aside>
+
         </div>
       </section>
+
+      <section id="settings" class="settings-section" hidden>
+        <div class="section-heading"><div><h2>Account settings</h2><p>Manage your profile and account security.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><h3>Profile</h3><p>Update your name and profile photo.</p></div></div>
+            <div class="profile-photo-editor"><span class="profile-photo-preview" id="profile-photo-preview">PT</span><div class="profile-photo-controls"><label for="profile-photo-input">Profile photo</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP · Up to 3 MB</small><button class="secondary-button" id="upload-profile-photo" type="button">Upload photo</button><p id="profile-photo-status" class="profile-photo-status" role="status" aria-live="polite"></p></div></div>
+            <form id="profile-form" class="settings-form">
+              <label for="profile-name">Full name</label>
+              <input id="profile-name" type="text" maxlength="80" autocomplete="name" required>
+              <label for="profile-dob">Date of birth</label>
+              <input id="profile-dob" type="date" autocomplete="bday">
+              <label for="profile-state">State</label>
+              <input id="profile-state" type="text" maxlength="80" autocomplete="address-level1" placeholder="Enter your state">
+              <label for="profile-pin-code">PIN code</label>
+              <input id="profile-pin-code" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="12" placeholder="Enter PIN / postal code">
+              <label for="profile-country">Country</label>
+              <input id="profile-country" type="text" maxlength="80" autocomplete="country-name" placeholder="Enter your country">
+              <label for="profile-phone">Phone number</label>
+              <div class="profile-phone-field">
+                <input id="profile-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter your phone number" aria-label="Phone number">
+              </div>
+              <small class="profile-phone-hint">Choose your country flag and calling code, then enter your number.</small>
+              <button class="primary-button" type="submit">Save profile</button>
+            </form>
+          </article>
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><h3>Change password</h3><p>Choose a new password for email sign-in.</p></div></div>
+            <form id="password-form" class="settings-form">
+              <label for="old-password">Old password</label>
+              <input id="old-password" type="password" autocomplete="current-password" required>
+              <label for="new-password">New password</label>
+              <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+              <label for="confirm-new-password">Confirm new password</label>
+              <input id="confirm-new-password" type="password" minlength="8" autocomplete="new-password" required>
+              <button class="primary-button" type="submit">Update password</button>
+            </form>
+          </article>
+          <article class="panel settings-panel account-danger-panel">
+            <div class="panel-heading"><div><h3>Account actions</h3><p>Sign out or permanently request account deletion.</p></div></div>
+            <div class="settings-actions">
+              <button class="secondary-button" id="settings-signout-btn" type="button">Log out</button>
+              <button class="danger-button" id="delete-account-btn" type="button">Delete account</button>
+            </div>
+            <p class="settings-note">You will be asked to confirm before deletion. Confirming permanently deletes your account, cloud expenses, budgets and profile photo. No confirmation email is sent.</p>
+          </article>
+        </div>
+        <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+      </section>
+
       <footer class="page-footer">
         <div class="footer-brand">PocketTrack <span>•</span> Made for mindful spending</div>
         <p class="footer-copyright">© 2026 PocketTrack. All Rights Reserved.</p>
-        <nav class="footer-links" aria-label="Legal and support links">
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Service</a>
-          <a href="security.html">Security</a>
-          <a href="license.html">License &amp; Ownership</a>
-        </nav>
         <p class="footer-support">Need help? <a href="mailto:pockettrack.support@gmail.com">pockettrack.support@gmail.com</a></p>
         <p class="footer-disclaimer"><strong>Disclaimer:</strong> PocketTrack is a personal expense-tracking tool, not a bank, payment service or financial adviser. Summaries and budget figures are based on information entered by users and are provided for general informational purposes only. Please do not enter passwords, card PINs or other sensitive banking credentials in expense notes.</p>
         <p class="footer-privacy">Use the app responsibly and keep your account sign-in details private.</p>

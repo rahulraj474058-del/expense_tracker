@@ -1,10 +1,11 @@
-import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses } from "./storage.js";
+import { getExpenses, saveExpenses, loadCloudExpenses, syncCloudExpenses, loadCloudBudgets, saveCloudBudget } from "./storage.js";
 import { supabase } from "./supabase.js";
 import { initAuth } from "./auth.js";
 import { CATEGORIES, CATEGORY_ICONS, formatMoney, todayISO, monthISO, safeText, dateLabel } from "./utils.js";
 
 let currentUser = null;
 let expenses = getExpenses();
+let cloudBudgets = {};
 let editingId = null;
 let toastTimer;
 const $ = id => document.getElementById(id);
@@ -12,6 +13,215 @@ const form = $("expense-form");
 const monthFilter = $("month-filter");
 const categoryFilter = $("category-filter");
 const searchInput = $("search-input");
+
+const profilePhoneInput=$("profile-phone");
+const profilePhoneIntl=window.intlTelInput&&profilePhoneInput?window.intlTelInput(profilePhoneInput,{
+  initialCountry:"in",
+  separateDialCode:true,
+  nationalMode:true,
+  showSelectedDialCode:true,
+  autoPlaceholder:"polite",
+  utilsScript:"https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+}):null;
+
+let receiptOcrWorker;
+function setScanStatus(message, isError=false) {
+  const status = $("scan-status");
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+function inferExpenseCategory(text) {
+  const value = String(text || "").toLowerCase();
+  if (/restaurant|cafe|food|hotel|bakery|meal|grocery|supermarket|dairy|sweet shop|pizza|burger|swiggy|zomato|domino|blinkit|zepto/i.test(value)) return "Food";
+  if (/petrol|fuel|uber|ola|taxi|cab|bus|train|metro|railway|parking|toll|rapido|irctc/i.test(value)) return "Transport";
+  if (/pharmacy|medical|clinic|hospital|doctor|medicine|apollo pharmacy|1mg/i.test(value)) return "Health";
+  if (/electricity|water bill|broadband|mobile recharge|internet|gas bill|jio|airtel|vi recharge/i.test(value)) return "Bills";
+  if (/school|bookstore|course|tuition|college|university|exam fee/i.test(value)) return "Education";
+  if (/movie|cinema|netflix|spotify|game|concert|amusement|entertainment/i.test(value)) return "Entertainment";
+  if (/shopping|mall|fashion|clothing|apparel|amazon|flipkart|myntra|retail/i.test(value)) return "Shopping";
+  return "Other";
+}
+function parseQrExpense(raw) {
+  const value = String(raw || "").trim();
+  let params = new URLSearchParams();
+  try {
+    const question = value.includes("?") ? value.slice(value.indexOf("?") + 1) : value;
+    params = new URLSearchParams(question);
+  } catch {}
+  let merchant = params.get("pn") || params.get("name") || "";
+  let amountText = params.get("am") || params.get("amount") || "";
+  let note = params.get("tn") || params.get("note") || params.get("tr") || "";
+  if (value.startsWith("{")) {
+    try {
+      const data = JSON.parse(value);
+      merchant = merchant || data.merchant || data.payeeName || data.name || "";
+      amountText = amountText || data.amount || data.am || "";
+      note = note || data.note || data.description || "";
+    } catch {}
+  }
+  const amount = Number(String(amountText).replace(/[^0-9.]/g, ""));
+  const title = (merchant || note || "QR payment").trim().slice(0,60);
+  const category = inferExpenseCategory([merchant, note, params.get("pa") || "", value].join(" "));
+  return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note };
+}
+function applyQrExpense(raw) {
+  const fields = parseQrExpense(raw);
+  $("expense-title").value = fields.title;
+  if (fields.amount) $("expense-amount").value = fields.amount.toFixed(2);
+  $("expense-date").value = todayISO();
+  $("expense-category").value = fields.category;
+  $("expense-note").value = ("QR: " + [fields.note, raw].filter(Boolean).join(" | ")).slice(0,140);
+  const detected = [fields.amount ? "amount" : "", fields.category !== "Other" ? fields.category + " category" : "category suggestion"].filter(Boolean).join(" and ");
+  setScanStatus("QR details read. " + detected + " filled where available. Please verify the merchant, amount and category before saving. No payment was initiated.");
+}
+function inferReceiptFields(text) {
+  const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const usefulLines = lines.filter(line => !/^(tax invoice|invoice|receipt|cash memo|bill no|gstin)/i.test(line));
+  const title = usefulLines.find(line => /[a-z]{3,}/i.test(line) && line.length <= 60);
+  const totalMatch = text.match(/(?:grand\\s*total|total\\s*amount|amount\\s*payable|net\\s*amount|bill\\s*total|total)\\s*[:\\-]?\\s*(?:₹|rs\\.?|inr)?\\s*([\\d,]+(?:\\.\\d{1,2})?)/i);
+  const moneyMatches = [...text.matchAll(/(?:₹|rs\\.?|inr)\\s*([\\d,]+(?:\\.\\d{1,2})?)/gi)].map(match => Number(match[1].replace(/,/g,"")));
+  const amount = totalMatch ? Number(totalMatch[1].replace(/,/g,"")) : (moneyMatches.length ? Math.max(...moneyMatches) : null);
+  const dateMatch = text.match(/\\b(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{2,4})\\b/);
+  let date = "";
+  if (dateMatch) {
+    let [, day, month, year] = dateMatch;
+    if (year.length === 2) year = "20" + year;
+    const candidate = new Date(Number(year), Number(month)-1, Number(day));
+    if (candidate.getFullYear()===Number(year) && candidate.getMonth()===Number(month)-1 && candidate.getDate()===Number(day)) {
+      date = [year,month.padStart(2,"0"),day.padStart(2,"0")].join("-");
+    }
+  }
+  const category = inferExpenseCategory(text);
+  return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
+}
+async function getSelectedScanImage() {
+  const file = $("receipt-image").files?.[0];
+  if (!file) throw new Error("Use Camera or Upload first, then choose Read receipt or Read QR image.");
+  if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
+  if (file.size > 12 * 1024 * 1024) throw new Error("Please choose an image smaller than 12 MB.");
+  return file;
+}
+function openReceiptPicker(useCamera) {
+  const picker = $("receipt-image");
+  picker.value = "";
+  if (useCamera) picker.setAttribute("capture", "environment");
+  else picker.removeAttribute("capture");
+  picker.click();
+}
+$("camera-receipt-btn").addEventListener("click", () => openReceiptPicker(true));
+$("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false));
+$("receipt-image").addEventListener("change", () => {
+  const file = $("receipt-image").files?.[0];
+  if (file) setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
+});
+$("scan-receipt-btn").addEventListener("click", async () => {
+  const button = $("scan-receipt-btn");
+  button.disabled = true;
+  try {
+    const file = await getSelectedScanImage();
+    setScanStatus("Reading receipt text… This may take a little while on a phone.");
+    if (!receiptOcrWorker) {
+      const { createWorker } = await import("https://esm.sh/tesseract.js@6");
+      receiptOcrWorker = await createWorker("eng");
+    }
+    const result = await receiptOcrWorker.recognize(file);
+    const rawText = result.data.text || "";
+    if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image.");
+    const fields = inferReceiptFields(rawText);
+    if (fields.title) $("expense-title").value = fields.title.slice(0,60);
+    if (fields.amount) $("expense-amount").value = fields.amount;
+    if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
+    $("expense-category").value = fields.category;
+    $("expense-note").value = ("OCR: " + rawText.replace(/\\s+/g," ").trim()).slice(0,140);
+    const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
+    setScanStatus(found.length ? "Read " + found.join(", ") + ". Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. Please review the note.");
+  } catch (error) {
+    setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+let qrCameraStream = null;
+let qrCameraFrame = null;
+async function loadQrDecoder() {
+  const { default: jsQR } = await import("https://esm.sh/jsqr@1.4.0");
+  return jsQR;
+}
+function stopQrCamera() {
+  if (qrCameraFrame) cancelAnimationFrame(qrCameraFrame);
+  qrCameraFrame = null;
+  if (qrCameraStream) qrCameraStream.getTracks().forEach(track => track.stop());
+  qrCameraStream = null;
+  const video = $("qr-camera-video");
+  if (video) { video.pause(); video.srcObject = null; }
+  $("qr-camera-panel").hidden = true;
+  $("stop-qr-camera-btn").hidden = true;
+  $("start-qr-camera-btn").disabled = false;
+}
+$("scan-qr-btn").addEventListener("click", async () => {
+  const button = $("scan-qr-btn");
+  button.disabled = true;
+  try {
+    const file = await getSelectedScanImage();
+    setScanStatus("Reading QR code from image…");
+    const jsQR = await loadQrDecoder();
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(bitmap, 0, 0);
+    const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    bitmap.close?.();
+    if (!decoded?.data) throw new Error("No QR code found. Try a sharper image with the full QR visible.");
+    applyQrExpense(decoded.data);
+  } catch (error) {
+    setScanStatus(error.message || "QR scan failed. Please try another image.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("start-qr-camera-btn").addEventListener("click", async () => {
+  const button = $("start-qr-camera-btn");
+  button.disabled = true;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Live camera scanning is not available in this browser. Use the image upload option instead.");
+    setScanStatus("Requesting camera permission…");
+    const jsQR = await loadQrDecoder();
+    qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const video = $("qr-camera-video");
+    video.srcObject = qrCameraStream;
+    $("qr-camera-panel").hidden = false;
+    $("stop-qr-camera-btn").hidden = false;
+    await video.play();
+    setScanStatus("Camera is ready. Hold the QR code inside the camera view.");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const scanFrame = () => {
+      if (!qrCameraStream || video.readyState < 2) { qrCameraFrame = requestAnimationFrame(scanFrame); return; }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+      if (decoded?.data) {
+        stopQrCamera();
+        applyQrExpense(decoded.data);
+        return;
+      }
+      qrCameraFrame = requestAnimationFrame(scanFrame);
+    };
+    qrCameraFrame = requestAnimationFrame(scanFrame);
+  } catch (error) {
+    stopQrCamera();
+    setScanStatus(error.message || "Could not start the camera. Check browser camera permission.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("stop-qr-camera-btn").addEventListener("click", () => {
+  stopQrCamera();
+  setScanStatus("QR camera stopped.");
+});
+window.addEventListener("pagehide", stopQrCamera);
 
 function showToast(message, isError=false) {
   const toast=$("toast"); toast.textContent=message; toast.classList.toggle("error",isError); toast.classList.add("show");
@@ -80,8 +290,7 @@ function renderExpenses() {
 function renderBudget() {
   const month = monthFilter.value;
   const spent = expenses.filter(item => item.date.startsWith(month)).reduce((sum,item)=>sum+Number(item.amount),0);
-  let limit = 0;
-  try { limit = Number(localStorage.getItem("pockettrack-budget-" + month)) || 0; } catch {}
+  let limit = Number(currentUser ? cloudBudgets[month] : localStorage.getItem("pockettrack-budget-" + month)) || 0;
   $("budget-amount").value = limit || "";
   $("budget-spent").textContent = formatMoney(spent);
   const remaining = limit - spent;
@@ -161,14 +370,25 @@ $("expense-rows").addEventListener("click",async event=>{
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
 $("close-form").addEventListener("click",()=>{resetForm();});
 $("cancel-edit").addEventListener("click",resetForm);
-monthFilter.addEventListener("change",()=>{renderDashboard();renderBudget();});
-$("budget-form").addEventListener("submit",event=>{
+monthFilter.addEventListener("change",async()=>{if(currentUser){try{const budgets=await loadCloudBudgets(supabase,currentUser.id);cloudBudgets=budgets;}catch(error){showToast("Could not load cloud budget: "+error.message,true);}}renderDashboard();renderBudget();});
+$("budget-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const amount=Number($("budget-amount").value);
+  const amount=Number($("budget-amount").value), month=monthFilter.value;
   if(!Number.isFinite(amount)||amount<=0||amount>100000000){showToast("Enter a valid monthly budget.",true);return;}
-  try { localStorage.setItem("pockettrack-budget-" + monthFilter.value,String(amount)); }
-  catch { showToast("Could not save your budget in this browser.",true);return; }
-  renderBudget(); showToast("Monthly budget saved.");
+  const button=$("budget-form").querySelector("button[type=submit]");
+  button.disabled=true;
+  try {
+    if(currentUser){
+      await saveCloudBudget(supabase,currentUser.id,month,amount);
+      cloudBudgets[month]=amount;
+      $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
+    } else {
+      localStorage.setItem("pockettrack-budget-"+month,String(amount));
+      $("budget-hint").textContent="Saved on this browser. Sign in to sync budgets across devices.";
+    }
+    renderBudget();showToast(currentUser?"Monthly budget saved to cloud.":"Monthly budget saved on this device.");
+  } catch(error){showToast("Budget could not be saved: "+error.message,true);}
+  finally{button.disabled=false;}
 });
 $("export-csv-btn").addEventListener("click",()=>{
   const query=searchInput.value.trim().toLowerCase();
@@ -218,13 +438,171 @@ initAuth({
       }
     }
     expenses = cloudItems;
+    cloudBudgets = await loadCloudBudgets(supabase,user.id);
     saveExpenses(expenses, user.id);
     render();
+    const metadata=user.user_metadata||{};
+    $("profile-name").value=metadata.full_name||metadata.name||"";
+    $("profile-dob").value=metadata.date_of_birth||"";
+    $("profile-country").value=metadata.country||"";
+    $("profile-state").value=metadata.state||"";
+    $("profile-pin-code").value=metadata.pin_code||"";
+    if(profilePhoneIntl) profilePhoneIntl.setNumber(metadata.phone_number||""); else $("profile-phone").value=metadata.phone_number||"";
+    await refreshProfileAvatar(user);
+    $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
   onLogout: async () => {
     currentUser = null;
+    cloudBudgets = {};
     expenses = [];
     render();
   }
 });
+
+
+// Mobile navigation: desktop sidebar remains unchanged.
+const appShell=document.querySelector(".app-shell");
+const mobileMenuButton=$("mobile-menu-toggle");
+function closeMobileMenu(){
+  appShell.classList.remove("mobile-nav-open");
+  mobileMenuButton.setAttribute("aria-expanded","false");
+  mobileMenuButton.setAttribute("aria-label","Open navigation menu");
+}
+mobileMenuButton.addEventListener("click",()=>{
+  const open=appShell.classList.toggle("mobile-nav-open");
+  mobileMenuButton.setAttribute("aria-expanded",String(open));
+  mobileMenuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+});
+document.querySelectorAll("#app-sidebar .nav-link").forEach(link=>link.addEventListener("click",closeMobileMenu));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMobileMenu();});
+
+// Private profile image stored in the user's own Supabase Storage folder.
+function initials(name){
+  return (name||"PT").trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||"").join("")||"PT";
+}
+async function refreshProfileAvatar(user){
+  const name=user?.user_metadata?.full_name||user?.user_metadata?.name||"Account";
+  $("topbar-user-name").textContent=name;
+  $("topbar-avatar").textContent=initials(name);
+  $("profile-photo-preview").textContent=initials(name);
+  const path=user?.user_metadata?.avatar_path;
+  if(!path)return;
+  const {data,error}=await supabase.storage.from("profile-photos").createSignedUrl(path,3600);
+  if(error){console.warn("Could not load profile photo:",error.message);return;}
+  const url=data?.signedUrl;
+  if(!url)return;
+  $("topbar-avatar").innerHTML="";
+  const topImage=document.createElement("img");topImage.src=url;topImage.alt="Profile photo";$("topbar-avatar").append(topImage);
+  $("profile-photo-preview").innerHTML="";
+  const previewImage=document.createElement("img");previewImage.src=url;previewImage.alt="Profile photo preview";$("profile-photo-preview").append(previewImage);
+}
+$("upload-profile-photo").addEventListener("click",async()=>{
+  const file=$("profile-photo-input").files?.[0];
+  const status=$("profile-photo-status");
+  status.className="profile-photo-status";
+  if(!currentUser){status.textContent="Please sign in again to upload a photo.";status.classList.add("error");return;}
+  if(!file){status.textContent="Choose a photo first.";status.classList.add("error");return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Choose a JPG, PNG or WebP image.";status.classList.add("error");return;}
+  if(file.size>3*1024*1024){status.textContent="Choose an image smaller than 3 MB.";status.classList.add("error");return;}
+  const button=$("upload-profile-photo");button.disabled=true;status.textContent="Uploading securely…";
+  try{
+    const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=currentUser.id+"/avatar."+extension;
+    const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+    if(uploadError)throw uploadError;
+    const {error:updateError}=await supabase.auth.updateUser({data:{avatar_path:path}});
+    if(updateError)throw updateError;
+    const {data:sessionData}=await supabase.auth.getUser();
+    await refreshProfileAvatar(sessionData.user||currentUser);
+    status.textContent="Profile photo saved to your account.";
+  }catch(error){status.textContent=error.message||"Photo upload failed.";status.classList.add("error");}
+  finally{button.disabled=false;}
+});
+// Account settings: profile, password, logout and secure server-side deletion.
+function setSettingsStatus(message, kind="success") {
+  const node=$("settings-status");node.textContent=message;node.className="settings-status "+kind;
+}
+$("profile-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const fullName=$("profile-name").value.trim();
+  const dateOfBirth=$("profile-dob").value;
+  const country=$("profile-country").value.trim();
+  const state=$("profile-state").value.trim();
+  const pinCode=$("profile-pin-code").value.trim();
+  const rawPhone=$("profile-phone").value.trim();
+  if(rawPhone&&profilePhoneIntl&&!profilePhoneIntl.isValidNumber()){
+    setSettingsStatus("Please enter a valid phone number for the selected country code.","error");return;
+  }
+  const phoneNumber=rawPhone&&profilePhoneIntl?profilePhoneIntl.getNumber():rawPhone;
+  if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
+  const {error}=await supabase.auth.updateUser({data:{
+    full_name:fullName,
+    date_of_birth:dateOfBirth,
+    country,
+    state,
+    pin_code:pinCode,
+    phone_number:phoneNumber
+  }});
+  if(error){setSettingsStatus(error.message,"error");return;}
+  const {data:userData}=await supabase.auth.getUser();
+  await refreshProfileAvatar(userData.user);
+  setSettingsStatus("Your profile has been updated.");
+});
+$("password-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const oldPassword=$("old-password").value;
+  const password=$("new-password").value, confirm=$("confirm-new-password").value;
+  if(!currentUser?.email){setSettingsStatus("Please sign in with your email account to change its password.","error");return;}
+  if(password.length<8){setSettingsStatus("Use at least 8 characters for your new password.","error");return;}
+  if(password!==confirm){setSettingsStatus("The new passwords do not match.","error");return;}
+  if(password===oldPassword){setSettingsStatus("Choose a new password different from your old password.","error");return;}
+  const {error:verifyError}=await supabase.auth.signInWithPassword({email:currentUser.email,password:oldPassword});
+  if(verifyError){setSettingsStatus("Old password could not be verified. Please check it and try again.","error");return;}
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){setSettingsStatus(error.message,"error");return;}
+  $("password-form").reset();setSettingsStatus("Your password has been updated.");
+});
+$("settings-signout-btn").addEventListener("click",()=>$("signout-btn").click());
+$("delete-account-btn").addEventListener("click",async()=>{
+  if(!currentUser){setSettingsStatus("Please sign in before deleting your account.","error");return;}
+  const accepted=confirm("Permanently delete your PocketTrack account? Your cloud expenses, budgets and profile photo will also be deleted. This cannot be undone. No confirmation email will be sent.");
+  if(!accepted)return;
+  const button=$("delete-account-btn");button.disabled=true;
+  setSettingsStatus("Deleting your account and associated cloud data…","info");
+  try{
+    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    const accessToken=sessionData?.session?.access_token;
+    if(!accessToken)throw new Error("Your login session is not active. Please sign in again.");
+    const {data,error}=await supabase.functions.invoke("delete-account",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+accessToken}
+    });
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Account deletion could not be completed.");
+    setSettingsStatus("Your account and cloud data have been deleted. Signing out…");
+    await supabase.auth.signOut({scope:"local"});
+    window.location.reload();
+  }catch(error){
+    setSettingsStatus(error.message||"Account deletion failed. Please try again later.","error");
+    button.disabled=false;
+  }
+});
+
+// Keep navigation in-app for dashboard sections and show Settings on request.
+document.querySelectorAll('.sidebar a[href^="#"]').forEach(link=>link.addEventListener("click",()=>{
+  const target=link.getAttribute("href").slice(1);
+  if(target==="settings"){
+    $("settings").hidden=false;
+    $("dashboard").hidden=true;
+    $("expenses").hidden=true;
+    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+  }else{
+    $("settings").hidden=true;
+    $("dashboard").hidden=false;
+    $("expenses").hidden=false;
+    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+    document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}));

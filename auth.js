@@ -1,6 +1,5 @@
-import { supabase, SUPABASE_URL } from "./supabase.js";
+import { supabase } from "./supabase.js";
 
-const SITE_URL = "https://rahulraj474058-del.github.io/expense_tracker/";
 let mode = "login";
 let activeUserId = null;
 
@@ -20,6 +19,19 @@ function setMode(nextMode) {
     ? "New to PocketTrack? Create an account"
     : "Already have an account? Sign in";
   document.getElementById("auth-password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  const signupFields = [
+    ["auth-full-name-field", "auth-full-name"],
+    ["auth-confirm-password-field", "auth-confirm-password"]
+  ];
+  signupFields.forEach(([containerId, inputId]) => {
+    const container = document.getElementById(containerId);
+    const input = document.getElementById(inputId);
+    const visible = mode === "signup";
+    container.hidden = !visible;
+    input.disabled = !visible;
+    input.required = visible;
+  });
+  document.getElementById("auth-options").hidden = mode !== "login";
   showMessage("");
 }
 function showApp(user) {
@@ -37,29 +49,78 @@ function showAuth() {
 }
 
 export function initAuth({ onLogin, onLogout }) {
+  const remember = document.getElementById("auth-remember");
+  const savedRemember = localStorage.getItem("pockettrack_remember_me");
+  remember.checked = savedRemember === null ? true : savedRemember === "true";
+  remember.addEventListener("change", () => {
+    localStorage.setItem("pockettrack_remember_me", String(remember.checked));
+  });
+
+  document.querySelectorAll("[data-password-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      button.textContent = reveal ? "Hide" : "Show";
+      button.setAttribute("aria-pressed", String(reveal));
+      button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    });
+  });
+
   document.getElementById("auth-switch").addEventListener("click", () => {
     setMode(mode === "login" ? "signup" : "login");
+  });
+
+  document.getElementById("google-signin").addEventListener("click", async () => {
+    const button = document.getElementById("google-signin");
+    button.disabled = true;
+    showMessage("Opening Google sign-in…");
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/`,
+          queryParams: { prompt: "select_account" },
+          skipBrowserRedirect: true
+        }
+      });
+      if (error) throw error;
+      if (!data?.url) throw new Error("Google sign-in is not enabled yet. Please try email login for now.");
+      window.location.assign(data.url);
+    } catch (error) {
+      const detail = error.message || "Google sign-in could not start. Please try again.";
+      showMessage(detail, true);
+      button.disabled = false;
+    }
   });
 
   document.getElementById("auth-form").addEventListener("submit", async event => {
     event.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
+    const fullName = document.getElementById("auth-full-name").value.trim();
+    const confirmPassword = document.getElementById("auth-confirm-password").value;
     const submit = document.getElementById("auth-submit");
+    if (mode === "login") localStorage.setItem("pockettrack_remember_me", String(remember.checked));
     submit.disabled = true;
     showMessage(mode === "login" ? "Signing in…" : "Creating your account…");
     try {
       if (mode === "signup") {
+        if (fullName.length < 2) throw new Error("Please enter your full name.");
+        if (password !== confirmPassword) throw new Error("Passwords do not match. Please check and try again.");
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: SITE_URL }
+          options: {
+            emailRedirectTo: `${window.location.origin}/`,
+            data: { full_name: fullName }
+          }
         });
         if (error) throw error;
         if (data.session) {
           showMessage("Account created. Opening PocketTrack…");
         } else {
-          showMessage("Account created. Check your email and click the confirmation link, then return to PocketTrack.");
+          showMessage("Confirmation email sent. Verify your email, then sign in.");
           setMode("login");
           showMessage("Confirmation email sent. Verify your email, then sign in.");
         }
