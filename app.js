@@ -14,6 +14,16 @@ const monthFilter = $("month-filter");
 const categoryFilter = $("category-filter");
 const searchInput = $("search-input");
 
+const profilePhoneInput=$("profile-phone");
+const profilePhoneIntl=window.intlTelInput&&profilePhoneInput?window.intlTelInput(profilePhoneInput,{
+  initialCountry:"in",
+  separateDialCode:true,
+  nationalMode:true,
+  showSelectedDialCode:true,
+  autoPlaceholder:"polite",
+  utilsScript:"https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+}):null;
+
 let receiptOcrWorker;
 function setScanStatus(message, isError=false) {
   const status = $("scan-status");
@@ -436,7 +446,7 @@ initAuth({
     $("profile-dob").value=metadata.date_of_birth||"";
     $("profile-country").value=metadata.country||"";
     $("profile-state").value=metadata.state||"";
-    $("profile-phone").value=metadata.phone_number||"";
+    if(profilePhoneIntl) profilePhoneIntl.setNumber(metadata.phone_number||""); else $("profile-phone").value=metadata.phone_number||"";
     await refreshProfileAvatar(user);
     $("budget-hint").textContent="Saved to your account cloud. It will follow you across devices.";
     showToast("Welcome to PocketTrack. Your account is connected.");
@@ -518,7 +528,11 @@ $("profile-form").addEventListener("submit",async event=>{
   const dateOfBirth=$("profile-dob").value;
   const country=$("profile-country").value.trim();
   const state=$("profile-state").value.trim();
-  const phoneNumber=$("profile-phone").value.trim();
+  const rawPhone=$("profile-phone").value.trim();
+  if(rawPhone&&profilePhoneIntl&&!profilePhoneIntl.isValidNumber()){
+    setSettingsStatus("Please enter a valid phone number for the selected country code.","error");return;
+  }
+  const phoneNumber=rawPhone&&profilePhoneIntl?profilePhoneIntl.getNumber():rawPhone;
   if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
   const {error}=await supabase.auth.updateUser({data:{
     full_name:fullName,
