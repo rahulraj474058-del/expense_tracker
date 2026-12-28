@@ -39,6 +39,8 @@ app.add_middleware(
 )
 
 _model_lock = threading.Lock()
+_inference_lock = threading.Lock()
+Image.MAX_IMAGE_PIXELS = 20_000_000
 _model: Any = None
 _processor: Any = None
 
@@ -128,7 +130,7 @@ def find_text_lines(rgb_image: np.ndarray) -> list[Image.Image]:
 
 def recognize_line(image: Image.Image) -> str:
     pixels = _processor(images=image.convert("RGB"), return_tensors="pt").pixel_values
-    with torch.inference_mode():
+    with _inference_lock, torch.inference_mode():
         generated = _model.generate(
             pixels,
             max_new_tokens=96,
@@ -153,8 +155,9 @@ async def handwriting_ocr(
     await verify_supabase_user(authorization.split(" ", 1)[1].strip())
 
     if file.content_type not in {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}:
-        raise HTTPException(status_code=415, detail="Please upload a JPG, PNG or WebP receipt image.")
+        raise HTTPException(status_code=415, detail="Please upload a JPG, PNG, WebP or HEIC receipt image.")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
+    await file.close()
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Receipt image must be 8 MB or smaller.")
     if not content:
