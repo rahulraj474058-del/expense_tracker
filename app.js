@@ -338,7 +338,7 @@ initAuth({
 
 
 // Mobile navigation: desktop sidebar remains unchanged.
-const appShell=$(".app-shell");
+const appShell=document.querySelector(".app-shell");
 const mobileMenuButton=$("mobile-menu-toggle");
 function closeMobileMenu(){
   appShell.classList.remove("mobile-nav-open");
