@@ -101,7 +101,7 @@ function inferReceiptFields(text) {
 }
 async function prepareReceiptImageVariants(file) {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(2.5, 3000 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(2.5, 3200 / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
   const makeCanvas = () => {
@@ -110,36 +110,68 @@ async function prepareReceiptImageVariants(file) {
     canvas.height = height;
     return canvas;
   };
-  const source = makeCanvas();
-  const sourceContext = source.getContext("2d", { willReadFrequently: true });
-  if (!sourceContext) { bitmap.close?.(); return [file]; }
-  sourceContext.drawImage(bitmap, 0, 0, width, height);
+  const original = makeCanvas();
+  const originalContext = original.getContext("2d", { willReadFrequently: true });
+  if (!originalContext) { bitmap.close?.(); return [file]; }
+  originalContext.drawImage(bitmap, 0, 0, width, height);
+  const grayCanvas = makeCanvas();
+  const grayContext = grayCanvas.getContext("2d", { willReadFrequently: true });
+  if (!grayContext) { bitmap.close?.(); return [original]; }
+  grayContext.drawImage(bitmap, 0, 0, width, height);
   bitmap.close?.();
-  const pixels = sourceContext.getImageData(0, 0, width, height);
+  const pixels = grayContext.getImageData(0, 0, width, height);
+  const histogram = new Uint32Array(256);
   let sum = 0;
+  const pixelCount = pixels.data.length / 4;
   for (let i = 0; i < pixels.data.length; i += 4) {
     const gray = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
     pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray;
+    histogram[gray]++;
     sum += gray;
   }
-  const mean = sum / (pixels.data.length / 4);
+  grayContext.putImageData(pixels, 0, 0);
+  let backgroundWeight = 0;
+  let backgroundSum = 0;
+  let bestVariance = -1;
+  let otsuCutoff = 150;
+  for (let level = 0; level < 256; level++) {
+    backgroundWeight += histogram[level];
+    if (!backgroundWeight) continue;
+    const foregroundWeight = pixelCount - backgroundWeight;
+    if (!foregroundWeight) break;
+    backgroundSum += level * histogram[level];
+    const backgroundMean = backgroundSum / backgroundWeight;
+    const foregroundMean = (sum - backgroundSum) / foregroundWeight;
+    const variance = backgroundWeight * foregroundWeight * (backgroundMean - foregroundMean) ** 2;
+    if (variance > bestVariance) {
+      bestVariance = variance;
+      otsuCutoff = level;
+    }
+  }
   const contrast = makeCanvas();
   const contrastContext = contrast.getContext("2d", { willReadFrequently: true });
-  const threshold = makeCanvas();
-  const thresholdContext = threshold.getContext("2d", { willReadFrequently: true });
+  const binary = makeCanvas();
+  const binaryContext = binary.getContext("2d", { willReadFrequently: true });
   const contrastPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
-  const thresholdPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
+  const binaryPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
   for (let i = 0; i < pixels.data.length; i += 4) {
     const gray = pixels.data[i];
-    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.55 + 128));
+    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.7 + 128));
     contrastPixels.data[i] = contrastPixels.data[i + 1] = contrastPixels.data[i + 2] = enhanced;
-    const cutoff = Math.max(105, Math.min(190, mean * 0.92));
-    const binary = gray < cutoff ? 0 : 255;
-    thresholdPixels.data[i] = thresholdPixels.data[i + 1] = thresholdPixels.data[i + 2] = binary;
+    const value = gray < otsuCutoff ? 0 : 255;
+    binaryPixels.data[i] = binaryPixels.data[i + 1] = binaryPixels.data[i + 2] = value;
   }
   contrastContext.putImageData(contrastPixels, 0, 0);
-  thresholdContext.putImageData(thresholdPixels, 0, 0);
-  return [source, contrast, threshold];
+  binaryContext.putImageData(binaryPixels, 0, 0);
+  return [original, grayCanvas, contrast, binary];
+}
+function scoreReceiptOcrResult(text, confidence) {
+  const value = String(text || "").trim();
+  if (!value) return -1;
+  const useful = (value.match(/[A-Za-z0-9\u0900-\u097F]/g) || []).length;
+  const lines = value.split(/\r?\n/).filter(line => line.trim()).length;
+  const replacementMarks = (value.match(/�/g) || []).length;
+  return confidence + Math.min(useful, 600) * 0.035 + Math.min(lines, 30) * 0.18 - replacementMarks * 3;
 }
 async function getSelectedScanImage() {
   const file = $("receipt-image").files?.[0];
@@ -186,14 +218,26 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     }
     const imageVariants = await prepareReceiptImageVariants(file);
     let bestResult = null;
-    const pageModes = ["6", "11", "6"];
-    for (let index = 0; index < imageVariants.length; index++) {
-      await receiptOcrWorker.setParameters({ tessedit_pageseg_mode: pageModes[index] || "6", preserve_interword_spaces: "1" });
-      const attempt = await receiptOcrWorker.recognize(imageVariants[index]);
+    const attempts = [
+      { image: 0, mode: "4" }, { image: 0, mode: "6" },
+      { image: 0, mode: "11" }, { image: 1, mode: "6" },
+      { image: 1, mode: "11" }, { image: 2, mode: "6" },
+      { image: 2, mode: "11" }, { image: 3, mode: "6" }
+    ];
+    for (let index = 0; index < attempts.length; index++) {
+      const config = attempts[index];
+      setScanStatus("Reading receipt text… attempt " + (index + 1) + " of " + attempts.length + ".");
+      await receiptOcrWorker.setParameters({
+        tessedit_pageseg_mode: config.mode,
+        preserve_interword_spaces: "1"
+      });
+      const attempt = await receiptOcrWorker.recognize(imageVariants[config.image]);
       const text = String(attempt.data.text || "").trim();
       const confidence = Number(attempt.data.confidence) || 0;
-      const score = confidence + Math.min(text.length, 500) * 0.02;
-      if (text && (!bestResult || score > bestResult.score)) bestResult = { text, score, confidence };
+      const score = scoreReceiptOcrResult(text, confidence);
+      if (text && (!bestResult || score > bestResult.score)) {
+        bestResult = { text, score, confidence, mode: config.mode, variant: config.image };
+      }
     }
     const rawText = bestResult?.text || "";
     if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image with the full receipt visible.");
@@ -204,7 +248,8 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     $("expense-category").value = fields.category;
     $("expense-note").value = ("OCR: " + rawText.replace(/\s+/g," ").trim()).slice(0,140);
     const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
-    setScanStatus(found.length ? "Read " + found.join(", ") + ". Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. Please review the note.");
+    const confidenceNote = bestResult?.confidence >= 75 ? "Recognition confidence looks reasonable." : "Recognition confidence is low, so check the text carefully.";
+    setScanStatus(found.length ? "Read " + found.join(", ") + ". " + confidenceNote + " Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. " + confidenceNote + " Please review the note.");
   } catch (error) {
     setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
   } finally {
