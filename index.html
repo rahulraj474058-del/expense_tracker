@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -224,12 +226,15 @@
               <input id="profile-name" type="text" maxlength="80" autocomplete="name" required>
               <label for="profile-dob">Date of birth</label>
               <input id="profile-dob" type="date" autocomplete="bday">
-              <label for="profile-country">Country</label>
-              <input id="profile-country" type="text" maxlength="80" autocomplete="country-name" placeholder="Enter your country">
               <label for="profile-state">State</label>
               <input id="profile-state" type="text" maxlength="80" autocomplete="address-level1" placeholder="Enter your state">
+              <label for="profile-country">Country</label>
+              <input id="profile-country" type="text" maxlength="80" autocomplete="country-name" placeholder="Enter your country">
               <label for="profile-phone">Phone number</label>
-              <input id="profile-phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Enter your phone number">
+              <div class="profile-phone-field">
+                <input id="profile-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter your phone number" aria-label="Phone number">
+              </div>
+              <small class="profile-phone-hint">Choose your country flag and calling code, then enter your number.</small>
               <button class="primary-button" type="submit">Save profile</button>
             </form>
           </article>
