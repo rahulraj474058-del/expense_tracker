@@ -152,10 +152,18 @@
               <label class="scan-file-label" for="receipt-image">Choose image or use your phone camera</label>
               <input id="receipt-image" type="file" accept="image/*" capture="environment">
               <div class="scan-actions">
-                <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt</button>
-                <button class="secondary-button" id="scan-qr-btn" type="button">Read QR</button>
+                <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt (OCR)</button>
+                <button class="secondary-button" id="scan-qr-btn" type="button">Read QR image</button>
               </div>
-              <p id="scan-status" class="scan-status" role="status" aria-live="polite">Image processing happens in your browser. Check all extracted details before saving.</p>
+              <div class="scan-actions">
+                <button class="secondary-button" id="start-qr-camera-btn" type="button">Open QR camera</button>
+                <button class="secondary-button" id="stop-qr-camera-btn" type="button" hidden>Stop camera</button>
+              </div>
+              <div class="qr-camera-panel" id="qr-camera-panel" hidden>
+                <video id="qr-camera-video" autoplay muted playsinline aria-label="Live QR code camera view"></video>
+                <small>Keep the full QR code visible in the frame.</small>
+              </div>
+              <p id="scan-status" class="scan-status" role="status" aria-live="polite">Use OCR for receipts or the QR camera/image scanner for QR codes. Review all detected details before saving.</p>
             </div>
             <form id="expense-form" novalidate>
               <input type="hidden" id="expense-id">
