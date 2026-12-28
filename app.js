@@ -25,6 +25,30 @@ const profilePhoneIntl=window.intlTelInput&&profilePhoneInput?window.intlTelInpu
 }):null;
 
 let receiptOcrWorker;
+const HANDWRITING_OCR_ENDPOINT = String(window.POCKETTRACK_HANDWRITING_OCR_ENDPOINT || '').replace(/\/$/, '');
+async function tryHindiHandwritingOcr(file) {
+  if (!HANDWRITING_OCR_ENDPOINT || !$('use-handwriting-ocr')?.checked) return '';
+  const { data, error } = await supabase.auth.getSession();
+  const accessToken = data?.session?.access_token;
+  if (error || !accessToken) throw new Error('Please sign in again before using handwriting OCR.');
+  const formData = new FormData();
+  formData.append('file', file, file.name || 'receipt-image.jpg');
+  const response = await fetch(HANDWRITING_OCR_ENDPOINT + '/ocr', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    body: formData
+  });
+  if (!response.ok) {
+    let message = 'Handwriting OCR service is temporarily unavailable.';
+    try { message = (await response.json()).detail || message; } catch {}
+    throw new Error(message);
+  }
+  const result = await response.json();
+  return String(result.text || '').trim();
+}
+if (HANDWRITING_OCR_ENDPOINT && $('handwriting-ocr-optin-row')) {
+  $('handwriting-ocr-optin-row').hidden = false;
+}
 function setScanStatus(message, isError=false) {
   const status = $("scan-status");
   status.textContent = message;
@@ -239,8 +263,17 @@ $("scan-receipt-btn").addEventListener("click", async () => {
         bestResult = { text, score, confidence, mode: config.mode, variant: config.image };
       }
     }
-    const rawText = bestResult?.text || "";
-    if (!rawText.trim()) throw new Error("No readable text found. Try a clearer, well-lit image with the full receipt visible.");
+    const tesseractText = bestResult?.text || '';
+    let handwritingText = '';
+    let handwritingError = '';
+    try {
+      handwritingText = await tryHindiHandwritingOcr(file);
+    } catch (error) {
+      handwritingError = error.message || 'Handwriting OCR unavailable.';
+    }
+    const useHandwritingResult = Boolean(handwritingText && /[\u0900-\u097F]/.test(handwritingText));
+    const rawText = useHandwritingResult ? handwritingText : tesseractText;
+    if (!rawText.trim()) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
     const fields = inferReceiptFields(rawText);
     if (fields.title) $("expense-title").value = fields.title.slice(0,60);
     if (fields.amount) $("expense-amount").value = fields.amount;
@@ -248,8 +281,12 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     $("expense-category").value = fields.category;
     $("expense-note").value = ("OCR: " + rawText.replace(/\s+/g," ").trim()).slice(0,140);
     const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
-    const confidenceNote = bestResult?.confidence >= 75 ? "Recognition confidence looks reasonable." : "Recognition confidence is low, so check the text carefully.";
-    setScanStatus(found.length ? "Read " + found.join(", ") + ". " + confidenceNote + " Please review every field; OCR can make mistakes." : "Text was read, but key fields need manual entry. " + confidenceNote + " Please review the note.");
+    const confidenceNote = useHandwritingResult
+      ? 'Hindi handwriting model result selected; verify every field.'
+      : handwritingError
+        ? 'Handwriting model unavailable; standard OCR fallback used. ' + (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low.')
+        : (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low, so check the text carefully.');
+    setScanStatus(found.length ? 'Read ' + found.join(', ') + '. ' + confidenceNote + ' Please review every field; OCR can make mistakes.' : 'Text was read, but key fields need manual entry. ' + confidenceNote + ' Please review the note.');
   } catch (error) {
     setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
   } finally {
