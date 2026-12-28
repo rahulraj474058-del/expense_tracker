@@ -145,6 +145,31 @@
         </div>
 
 
+          <aside class="panel form-panel dashboard-expense-panel" id="form-panel">
+            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
+            <div class="receipt-scan-tools" aria-label="Receipt and QR scanner">
+              <div class="scan-tools-heading"><div><strong>Smart Scan</strong><small>Read a receipt or QR code before saving</small></div><span class="scan-chip">OCR</span></div>
+              <label class="scan-file-label" for="receipt-image">Choose image or use your phone camera</label>
+              <input id="receipt-image" type="file" accept="image/*" capture="environment">
+              <div class="scan-actions">
+                <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt</button>
+                <button class="secondary-button" id="scan-qr-btn" type="button">Read QR</button>
+              </div>
+              <p id="scan-status" class="scan-status" role="status" aria-live="polite">Image processing happens in your browser. Check all extracted details before saving.</p>
+            </div>
+            <form id="expense-form" novalidate>
+              <input type="hidden" id="expense-id">
+              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
+              <div class="field-error" id="title-error"></div>
+              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
+                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
+              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
+              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
+              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
+              <p class="form-hint">Your expenses sync to your PocketTrack account when you are signed in.</p>
+            </form>
+          </aside>
+
         <article class="panel budget-panel" aria-labelledby="budget-title">
           <div class="budget-copy">
             <div class="panel-heading"><div><h3 id="budget-title">Monthly budget</h3><p>Set a spending limit and keep your month on track.</p></div><span class="budget-icon">₹</span></div>
@@ -174,30 +199,7 @@
             <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div>
           </article>
 
-          <aside class="panel form-panel" id="form-panel">
-            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
-            <div class="receipt-scan-tools" aria-label="Receipt and QR scanner">
-              <div class="scan-tools-heading"><div><strong>Smart Scan</strong><small>Read a receipt or QR code before saving</small></div><span class="scan-chip">OCR</span></div>
-              <label class="scan-file-label" for="receipt-image">Choose image or use your phone camera</label>
-              <input id="receipt-image" type="file" accept="image/*" capture="environment">
-              <div class="scan-actions">
-                <button class="secondary-button" id="scan-receipt-btn" type="button">Read receipt</button>
-                <button class="secondary-button" id="scan-qr-btn" type="button">Read QR</button>
-              </div>
-              <p id="scan-status" class="scan-status" role="status" aria-live="polite">Image processing happens in your browser. Check all extracted details before saving.</p>
-            </div>
-            <form id="expense-form" novalidate>
-              <input type="hidden" id="expense-id">
-              <label for="expense-title">Expense name</label><input id="expense-title" name="title" type="text" maxlength="60" placeholder="e.g. Lunch with friends" required>
-              <div class="field-error" id="title-error"></div>
-              <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
-                <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
-              <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
-              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
-              <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
-              <p class="form-hint">Your expenses sync to your PocketTrack account when you are signed in.</p>
-            </form>
-          </aside>
+
         </div>
       </section>
 
