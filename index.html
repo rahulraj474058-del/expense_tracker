@@ -170,6 +170,10 @@
                 <button class="primary-button" id="start-qr-camera-btn" type="button">▦ QR Scanner</button>
               </div>
               <small class="scan-source-hint">Take a receipt photo, upload an existing image, or scan a QR code live.</small>
+              <label class="handwriting-ocr-consent" id="handwriting-ocr-optin-row" hidden>
+                <input id="use-handwriting-ocr" type="checkbox">
+                <span>Also try Hindi handwriting OCR. The receipt image will be sent securely to PocketTrack's separate OCR service for processing.</span>
+              </label>
               <div class="receipt-file-row" id="receipt-file-row" hidden>
                 <span class="receipt-file-name" id="receipt-file-name" aria-live="polite"></span>
                 <button class="cancel-button receipt-clear-button" id="clear-receipt-image-btn" type="button">Cancel / Remove photo</button>
