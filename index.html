@@ -222,12 +222,22 @@
             <form id="profile-form" class="settings-form">
               <label for="profile-name">Full name</label>
               <input id="profile-name" type="text" maxlength="80" autocomplete="name" required>
-              <button class="primary-button" type="submit">Save name</button>
+              <label for="profile-dob">Date of birth</label>
+              <input id="profile-dob" type="date" autocomplete="bday">
+              <label for="profile-country">Country</label>
+              <input id="profile-country" type="text" maxlength="80" autocomplete="country-name" placeholder="Enter your country">
+              <label for="profile-state">State</label>
+              <input id="profile-state" type="text" maxlength="80" autocomplete="address-level1" placeholder="Enter your state">
+              <label for="profile-phone">Phone number</label>
+              <input id="profile-phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Enter your phone number">
+              <button class="primary-button" type="submit">Save profile</button>
             </form>
           </article>
           <article class="panel settings-panel">
             <div class="panel-heading"><div><h3>Change password</h3><p>Choose a new password for email sign-in.</p></div></div>
             <form id="password-form" class="settings-form">
+              <label for="old-password">Old password</label>
+              <input id="old-password" type="password" autocomplete="current-password" required>
               <label for="new-password">New password</label>
               <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
               <label for="confirm-new-password">Confirm new password</label>
