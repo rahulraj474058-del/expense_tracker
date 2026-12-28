@@ -7,7 +7,7 @@ import cv2
 import httpx
 import numpy as np
 import torch
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
 from peft import PeftModel
@@ -142,7 +142,7 @@ def health():
 
 @app.post("/ocr")
 async def handwriting_ocr(
-    authorization: str | None = None,
+    authorization: str | None = Header(default=None),
     file: UploadFile = File(...),
 ):
     if not authorization or not authorization.lower().startswith("bearer "):
