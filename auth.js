@@ -19,6 +19,18 @@ function setMode(nextMode) {
     ? "New to PocketTrack? Create an account"
     : "Already have an account? Sign in";
   document.getElementById("auth-password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  const signupFields = [
+    ["auth-full-name-field", "auth-full-name"],
+    ["auth-confirm-password-field", "auth-confirm-password"]
+  ];
+  signupFields.forEach(([containerId, inputId]) => {
+    const container = document.getElementById(containerId);
+    const input = document.getElementById(inputId);
+    const visible = mode === "signup";
+    container.hidden = !visible;
+    input.disabled = !visible;
+    input.required = visible;
+  });
   showMessage("");
 }
 function showApp(user) {
@@ -62,15 +74,22 @@ export function initAuth({ onLogin, onLogout }) {
     event.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
+    const fullName = document.getElementById("auth-full-name").value.trim();
+    const confirmPassword = document.getElementById("auth-confirm-password").value;
     const submit = document.getElementById("auth-submit");
     submit.disabled = true;
     showMessage(mode === "login" ? "Signing in…" : "Creating your account…");
     try {
       if (mode === "signup") {
+        if (fullName.length < 2) throw new Error("Please enter your full name.");
+        if (password !== confirmPassword) throw new Error("Passwords do not match. Please check and try again.");
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/` }
+          options: {
+            emailRedirectTo: `${window.location.origin}/`,
+            data: { full_name: fullName }
+          }
         });
         if (error) throw error;
         if (data.session) {
