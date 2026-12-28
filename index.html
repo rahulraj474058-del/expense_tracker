@@ -109,6 +109,68 @@
         <p class="promo-disclaimer">Feature preview for illustration. Scanned details can be reviewed before you save them.</p>
       </section>
     </section>
+    <section class="demo-video-section" aria-labelledby="demo-videos-title">
+      <div class="demo-video-heading">
+        <span class="demo-video-kicker">POCKETTRACK IN ACTION</span>
+        <h2 id="demo-videos-title">Watch the product demos</h2>
+        <p>Explore PocketTrack with short walkthrough videos. Choose a video and control playback and sound anytime.</p>
+      </div>
+      <div class="demo-video-grid">
+        <article class="demo-video-card">
+          <div class="demo-video-frame"><video class="demo-video" preload="metadata" playsinline aria-label="PocketTrack demo video one"><source src="assets/videos/pockettrack-demo-1.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
+          <div class="demo-video-info"><h3>Product demo 01</h3><p>Explore the PocketTrack experience.</p><div class="demo-video-controls"><button class="demo-control-button demo-play-button" type="button" aria-label="Play video 1" aria-pressed="false">▶ Play</button><button class="demo-control-button demo-sound-button" type="button" aria-label="Turn sound on for video 1" aria-pressed="false">🔊 Sound on</button></div></div>
+        </article>
+        <article class="demo-video-card">
+          <div class="demo-video-frame"><video class="demo-video" preload="metadata" playsinline aria-label="PocketTrack demo video two"><source src="assets/videos/pockettrack-demo-2.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
+          <div class="demo-video-info"><h3>Product demo 02</h3><p>See how everyday tracking works.</p><div class="demo-video-controls"><button class="demo-control-button demo-play-button" type="button" aria-label="Play video 2" aria-pressed="false">▶ Play</button><button class="demo-control-button demo-sound-button" type="button" aria-label="Turn sound on for video 2" aria-pressed="false">🔊 Sound on</button></div></div>
+        </article>
+        <article class="demo-video-card">
+          <div class="demo-video-frame"><video class="demo-video" preload="metadata" playsinline aria-label="PocketTrack demo video three"><source src="assets/videos/pockettrack-demo-3.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
+          <div class="demo-video-info"><h3>Product demo 03</h3><p>Discover more PocketTrack features.</p><div class="demo-video-controls"><button class="demo-control-button demo-play-button" type="button" aria-label="Play video 3" aria-pressed="false">▶ Play</button><button class="demo-control-button demo-sound-button" type="button" aria-label="Turn sound on for video 3" aria-pressed="false">🔊 Sound on</button></div></div>
+        </article>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const cards = [...document.querySelectorAll('.demo-video-card')];
+        cards.forEach((card) => {
+          const video = card.querySelector('video');
+          const playButton = card.querySelector('.demo-play-button');
+          const soundButton = card.querySelector('.demo-sound-button');
+          video.muted = true;
+          const syncPlayback = () => {
+            const playing = !video.paused && !video.ended;
+            playButton.textContent = playing ? '❚❚ Pause' : '▶ Play';
+            playButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' demo video');
+            playButton.setAttribute('aria-pressed', String(playing));
+          };
+          const syncSound = () => {
+            soundButton.textContent = video.muted ? '🔊 Sound on' : '🔇 Mute';
+            soundButton.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Mute video');
+            soundButton.setAttribute('aria-pressed', String(!video.muted));
+          };
+          playButton.addEventListener('click', async () => {
+            if (video.paused || video.ended) {
+              cards.forEach((other) => {
+                const otherVideo = other.querySelector('video');
+                if (otherVideo !== video) { otherVideo.pause(); }
+              });
+              try { await video.play(); } catch (error) { playButton.textContent = 'Tap to play'; }
+            } else { video.pause(); }
+            syncPlayback();
+          });
+          soundButton.addEventListener('click', () => {
+            video.muted = !video.muted;
+            syncSound();
+          });
+          video.addEventListener('play', syncPlayback);
+          video.addEventListener('pause', syncPlayback);
+          video.addEventListener('ended', syncPlayback);
+          syncPlayback();
+          syncSound();
+        });
+      })();
+    </script>
     <section class="faq-bottom" aria-label="Frequently asked questions"><div class="faq-heading"><span>NEED A QUICK ANSWER?</span><h2>Frequently asked questions</h2><p>A few things you may want to know about PocketTrack.</p></div><div class="faq-grid">
       <details><summary>What can I track?</summary><p>Daily expenses, shopping, bills, travel, food and other categories.</p></details>
       <details><summary>Can I set a monthly budget?</summary><p>Yes. Set a monthly limit and follow your spending progress.</p></details>
