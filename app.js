@@ -14,6 +14,32 @@ const monthFilter = $("month-filter");
 const categoryFilter = $("category-filter");
 const searchInput = $("search-input");
 
+const googleSignInButton = $("google-signin");
+googleSignInButton?.addEventListener("click", async event => {
+  event.preventDefault();
+  if (googleSignInButton.disabled) return;
+  googleSignInButton.disabled = true;
+  const message = $("auth-message");
+  if (message) { message.textContent = "Opening Google sign-in…"; message.classList.remove("error"); }
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/",
+        queryParams: { prompt: "select_account" },
+        skipBrowserRedirect: true
+      }
+    });
+    if (error) throw error;
+    if (!data?.url) throw new Error("Google sign-in link was not returned.");
+    window.location.assign(data.url);
+  } catch (error) {
+    if (message) { message.textContent = error?.message || "Google sign-in could not start. Please try again."; message.classList.add("error"); }
+    googleSignInButton.disabled = false;
+  }
+});
+
+
 const profilePhoneInput=$("profile-phone");
 const profilePhoneIntl=window.intlTelInput&&profilePhoneInput?window.intlTelInput(profilePhoneInput,{
   initialCountry:"in",
