@@ -557,6 +557,39 @@ function askSavedBillDelete() {
     $("saved-bill-delete-cancel").focus();
   });
 }
+
+function askExpenseDelete(item) {
+  const modal = $("expense-delete-modal");
+  $("expense-delete-title").textContent = "Delete expense?";
+  $("expense-delete-description").textContent = `Delete “${item.title}”? This removes the expense and its linked saved bill photo. This cannot be undone.`;
+  return new Promise(resolve => {
+    const finish = accepted => {
+      modal.hidden = true;
+      $("expense-delete-ok").removeEventListener("click", onOk);
+      $("expense-delete-cancel").removeEventListener("click", onCancel);
+      modal.removeEventListener("click", onBackdrop);
+      document.removeEventListener("keydown", onKeydown);
+      resolve(accepted);
+    };
+    const onOk = () => finish(true);
+    const onCancel = () => finish(false);
+    const onBackdrop = event => { if (event.target === modal) finish(false); };
+    const onKeydown = event => { if (event.key === "Escape") finish(false); };
+    $("expense-delete-ok").addEventListener("click", onOk);
+    $("expense-delete-cancel").addEventListener("click", onCancel);
+    modal.addEventListener("click", onBackdrop);
+    document.addEventListener("keydown", onKeydown);
+    modal.hidden = false;
+    $("expense-delete-cancel").focus();
+  });
+}
+function openExpenseDetails(item) {
+  if (!item) return;
+  $("expense-detail-title").textContent = item.title || "Expense details";
+  $("expense-detail-content").innerHTML = `<div class="expense-detail-grid"><div><small>Amount</small><strong>${formatMoney(item.amount)}</strong></div><div><small>Category</small><strong>${safeText(item.category || "—")}</strong></div><div><small>Date</small><strong>${dateLabel(item.date)}</strong></div><div class="expense-detail-note"><small>Note</small><p>${item.note ? safeText(item.note) : "No note added."}</p></div></div>`;
+  $("expense-detail-modal").hidden = false;
+  $("expense-detail-close").focus();
+}
 function renderSavedReceipts() {
   const list = $("saved-receipts-list");
   // Show each expense separately, even if two expenses happen to reference one uploaded image.
@@ -656,12 +689,17 @@ $("saved-receipts-list").addEventListener("click", async event => {
   showToast("Saved bill deleted. Other saved bills and the expense itself are still available.");
 });
 $("expense-rows").addEventListener("click",async event=>{
-  const button=event.target.closest("button[data-action]"); if(!button)return;
+  const button=event.target.closest("button[data-action]");
+  if (!button) {
+    const row=event.target.closest("tr[data-expense-detail]");
+    if (row) openExpenseDetails(expenses.find(expense=>expense.id===row.dataset.expenseDetail));
+    return;
+  }
   const id=button.dataset.id;
   if(button.dataset.action==="edit")startEdit(id);
   if(button.dataset.action==="delete"){
     const item=expenses.find(expense=>expense.id===id); if(!item)return;
-    if(!confirm(`Delete “${item.title}”? This cannot be undone.`))return;
+    if(!await askExpenseDelete(item))return;
     if (currentUser && item.receiptPath) {
       const { error: receiptDeleteError } = await supabase.storage.from("receipt-images").remove([item.receiptPath]);
       if (receiptDeleteError) showToast("Expense will be deleted, but its saved bill could not be removed: " + receiptDeleteError.message, true);
@@ -909,3 +947,11 @@ document.querySelectorAll('.sidebar a[href^="#"]').forEach(link=>link.addEventLi
     document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }));
+
+$("expense-rows").addEventListener("keydown", event => {
+  const row=event.target.closest("tr[data-expense-detail]");
+  if (row && (event.key==="Enter" || event.key===" ")) { event.preventDefault(); openExpenseDetails(expenses.find(expense=>expense.id===row.dataset.expenseDetail)); }
+});
+$("expense-detail-close").addEventListener("click",()=>{$("expense-detail-modal").hidden=true;});
+$("expense-detail-modal").addEventListener("click",event=>{if(event.target===$("expense-detail-modal"))$("expense-detail-modal").hidden=true;});
+document.addEventListener("keydown",event=>{if(event.key==="Escape" && !$("expense-detail-modal").hidden)$("expense-detail-modal").hidden=true;});
