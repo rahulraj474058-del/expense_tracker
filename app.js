@@ -105,7 +105,7 @@ function setScanStatus(message, isError=false, isComplete=false, isProcessing=fa
 }
 function inferExpenseCategory(text) {
   const value = String(text || "").toLowerCase();
-  if (/restaurant|cafe|food|hotel|bakery|meal|grocery|supermarket|dairy|sweet shop|pizza|burger|swiggy|zomato|domino|blinkit|zepto/i.test(value)) return "Food";
+  if (/restaurant|cafe|food|hotel|bakery|meal|grocery|supermarket|dairy|sweet shop|pizza|burger|swiggy|zomato|domino|blinkit|zepto|fresh\s*mart|freshmart|vegetable|fruit shop|kirana|provision store/i.test(value)) return "Food";
   if (/petrol|fuel|uber|ola|taxi|cab|bus|train|metro|railway|parking|toll|rapido|irctc/i.test(value)) return "Transport";
   if (/pharmacy|medical|clinic|hospital|doctor|medicine|apollo pharmacy|1mg/i.test(value)) return "Health";
   if (/electricity|water bill|broadband|mobile recharge|internet|gas bill|jio|airtel|vi recharge/i.test(value)) return "Bills";
@@ -160,17 +160,21 @@ function inferReceiptFields(text) {
     "grandtotal", "total", "amountpayable", "netamount", "betterchoice",
     "bestchoice", "दिनांक", "बिलसंख्या", "रसीद", "कुलराशि", "कुलयोग"
   ]);
-  const title = lines.map(line => line.replace(/^[^a-zअ-ह0-9]+|[^a-zअ-ह0-9&).'-]+$/gi, "").trim())
-    .find(line => {
-      const key = line.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
-      return line.length >= 2 && line.length <= 60 &&
-        /[a-zअ-ह]{2,}/i.test(line) &&
-        !genericNames.has(key) &&
-        !/\b(?:better|choice|life|welcome|thank|visit|customer|copy)\b/i.test(line) &&
-        !/^(?:phone|mobile|invoice\s*#?|receipt\s*#?|www\.|https?:)/i.test(line) &&
-        !/\b(?:total|amount|payable|gst|tax|cash|change|balance|date|time)\b/i.test(line) &&
-        !/^\d/.test(line);
-    }) || "";
+  const isAddressOrFooter = line =>
+    /\b(?:sector|sec\.?|noida|gurgaon|ghaziabad|delhi|uttar\s*pradesh|pin\s*code|pincode|road|street|marg|market|block|plot|shop\s*no|near|opposite|address|phone|mobile|customer\s*care|thank\s*you|visit\s*again|welcome|copy)\b/i.test(line) ||
+    /\b\d{6}\b/.test(line) ||
+    /^(?:www\.|https?:|tel:)/i.test(line);
+  const cleanTitleLine = line => line.replace(/^[^a-zअ-ह0-9]+|[^a-zअ-ह0-9&).'-]+$/gi, "").trim();
+  const freshMartLine = lines.find(line => /\bfresh\s*mart\b/i.test(line));
+  const title = freshMartLine ? "FreshMart" : lines.map(cleanTitleLine).find(line => {
+    const key = line.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
+    return line.length >= 3 && line.length <= 45 &&
+      /[a-zअ-ह]{2,}/i.test(line) &&
+      !genericNames.has(key) &&
+      !isAddressOrFooter(line) &&
+      !/\b(?:better|choice|life|thank|visit|customer|copy|subtotal|grand\s*total|total|amount|payable|gst|tax|cash|change|balance|date|time)\b/i.test(line) &&
+      !/^\d/.test(line);
+  }) || "";
   const strongTotalLabel = /\b(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total)\b|कुल\s*(?:राशि|योग)|देय\s*राशि/i;
   const plainTotalLabel = /^\s*total(?:\s+amount)?\s*[:：-]?\s*$/i;
   const amountPattern = /(?:₹|rs\.?|inr|रु\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
@@ -199,7 +203,6 @@ function inferReceiptFields(text) {
       }
     }
   }
-  // Reconcile a suspicious OCR total against receipt arithmetic.
   const labeledValue = labels => {
     for (let i = 0; i < lines.length; i++) {
       if (labels.test(lines[i])) {
