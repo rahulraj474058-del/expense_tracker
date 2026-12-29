@@ -49,7 +49,7 @@ async function tryHindiHandwritingOcr(file) {
 if (HANDWRITING_OCR_ENDPOINT && $('handwriting-ocr-optin-row')) {
   $('handwriting-ocr-optin-row').hidden = false;
 }
-const scanFieldIds = ["expense-title", "expense-amount", "expense-date", "expense-category", "expense-note"];
+const scanFieldIds = ["expense-title", "expense-amount", "expense-date", "expense-category"];
 let scanFieldSnapshot = null;
 let receiptPreviewUrl = null;
 let receiptOriginalFile = null;
@@ -144,7 +144,6 @@ function applyQrExpense(raw) {
   if (fields.amount) $("expense-amount").value = fields.amount.toFixed(2);
   $("expense-date").value = todayISO();
   $("expense-category").value = fields.category;
-  $("expense-note").value = ("QR: " + [fields.note, raw].filter(Boolean).join(" | ")).slice(0,140);
   const detected = [fields.amount ? "amount" : "", fields.category !== "Other" ? fields.category + " category" : "category suggestion"].filter(Boolean).join(" and ");
   setScanStatus("QR details read. " + detected + " filled where available. Please verify the merchant, amount and category before saving. No payment was initiated.");
 }
@@ -316,7 +315,6 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     if (fields.amount) $("expense-amount").value = fields.amount;
     if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
     $("expense-category").value = fields.category;
-    $("expense-note").value = ("OCR: " + rawText.replace(/\s+/g," ").trim()).slice(0,140);
     const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
     const confidenceNote = bestResult.confidence >= 75
       ? 'Recognition confidence looks reasonable.'
