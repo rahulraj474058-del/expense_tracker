@@ -473,6 +473,19 @@ $("start-qr-camera-btn").addEventListener("click", async () => {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
       if (decoded?.data) {
+        // Preserve a still image from the live QR camera so Save expense can
+        // upload the scanned bill to the user's private Saved Bills folder.
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const file = new File([blob], "qr-camera-scan-" + Date.now() + ".jpg", {
+            type: "image/jpeg", lastModified: Date.now()
+          });
+          receiptOriginalFile = file;
+          receiptCroppedFile = null;
+          $("receipt-file-name").textContent = "QR camera capture.jpg";
+          showReceiptPreview(file);
+          $("receipt-file-row").hidden = false;
+        }, "image/jpeg", 0.92);
         stopQrCamera();
         applyQrExpense(decoded.data);
         return;
