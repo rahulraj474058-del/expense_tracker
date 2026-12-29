@@ -383,17 +383,29 @@ $("scan-receipt-btn").addEventListener("click", async () => {
       receiptOcrWorker = await createWorker("eng+hin");
     }
     const imageVariants = await prepareReceiptImageVariants(file);
-    setScanStatus("Reading receipt text…", false, false, true);
-    await receiptOcrWorker.setParameters({
-      tessedit_pageseg_mode: "6",
-      preserve_interword_spaces: "1"
-    });
-    const recognition = await receiptOcrWorker.recognize(imageVariants[0]);
-    const tesseractText = String(recognition.data.text || "").trim();
-    const confidence = Number(recognition.data.confidence) || 0;
-    const bestResult = { text: tesseractText, confidence };
-    const rawText = tesseractText;
-    if (!rawText) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
+    let bestResult = { text: "", confidence: 0, score: -1 };
+    // Handwritten receipts often have irregular spacing and table layouts.
+    // Retry with sparse-text segmentation when the first pass is weak or misses key fields.
+    const pageModes = ["6", "11"];
+    for (let attempt = 0; attempt < pageModes.length; attempt++) {
+      setScanStatus(attempt === 0 ? "Reading receipt text…" : "Trying another text layout…", false, false, true);
+      await receiptOcrWorker.setParameters({
+        tessedit_pageseg_mode: pageModes[attempt],
+        preserve_interword_spaces: "1"
+      });
+      const recognition = await receiptOcrWorker.recognize(imageVariants[0]);
+      const candidateText = String(recognition.data.text || "").trim();
+      const candidateConfidence = Number(recognition.data.confidence) || 0;
+      const candidateFields = inferReceiptFields(candidateText);
+      const fieldBonus = (candidateFields.title ? 18 : 0) + (candidateFields.amount ? 24 : 0) + (candidateFields.date ? 8 : 0);
+      const candidateScore = scoreReceiptOcrResult(candidateText, candidateConfidence) + fieldBonus;
+      if (candidateScore > bestResult.score) {
+        bestResult = { text: candidateText, confidence: candidateConfidence, score: candidateScore };
+      }
+      if (candidateFields.title && candidateFields.amount && candidateConfidence >= 65) break;
+    }
+    const tesseractText = bestResult.text;
+    if (!tesseractText) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
     captureScanFieldSnapshot();
     const fields = inferReceiptFields(tesseractText);
     if (fields.title) $("expense-title").value = fields.title.slice(0,60);
