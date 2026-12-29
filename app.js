@@ -520,15 +520,43 @@ function renderBudget() {
   $("budget-caption").textContent = limit ? (spent > limit ? "You have crossed your monthly budget." : progress.toFixed(0) + "% of your monthly budget used.") : "Add a monthly limit to track your spending.";
 }
 function render() { renderDashboard(); renderExpenses(); renderSavedReceipts(); renderBudget(); }
+function askSavedBillDelete() {
+  const modal = $("saved-bill-delete-modal");
+  return new Promise(resolve => {
+    const finish = accepted => {
+      modal.hidden = true;
+      $("saved-bill-delete-ok").removeEventListener("click", onOk);
+      $("saved-bill-delete-cancel").removeEventListener("click", onCancel);
+      modal.removeEventListener("click", onBackdrop);
+      document.removeEventListener("keydown", onKeydown);
+      resolve(accepted);
+    };
+    const onOk = () => finish(true);
+    const onCancel = () => finish(false);
+    const onBackdrop = event => { if (event.target === modal) finish(false); };
+    const onKeydown = event => { if (event.key === "Escape") finish(false); };
+    $("saved-bill-delete-ok").addEventListener("click", onOk);
+    $("saved-bill-delete-cancel").addEventListener("click", onCancel);
+    modal.addEventListener("click", onBackdrop);
+    document.addEventListener("keydown", onKeydown);
+    modal.hidden = false;
+    $("saved-bill-delete-cancel").focus();
+  });
+}
 function renderSavedReceipts() {
   const list = $("saved-receipts-list");
-  const saved = [...expenses].filter(item => item.receiptPath).sort((a,b) => b.date.localeCompare(a.date));
+  // A receipt path uniquely identifies an uploaded original; collapse duplicate rows.
+  const byReceiptPath = new Map();
+  [...expenses].filter(item => item.receiptPath).sort((a,b) => b.date.localeCompare(a.date)).forEach(item => {
+    if (!byReceiptPath.has(item.receiptPath)) byReceiptPath.set(item.receiptPath, item);
+  });
+  const saved = [...byReceiptPath.values()];
   $("saved-receipts-count").textContent = `${saved.length} saved bill${saved.length === 1 ? "" : "s"}`;
   if (!saved.length) {
     list.innerHTML = '<div class="empty-state compact"><strong>No saved bills yet</strong><p>Take or upload a bill photo, then save its expense to keep the original here.</p></div>';
     return;
   }
-  list.innerHTML = saved.map(item => `<div class="saved-receipt-item"><span class="saved-receipt-icon" aria-hidden="true">▤</span><span class="saved-receipt-copy"><strong>${safeText(item.title)}</strong><small>${dateLabel(item.date)} · ${formatMoney(item.amount)}</small></span><button class="secondary-button" type="button" data-receipt-path="${encodeURIComponent(item.receiptPath)}">View original</button></div>`).join("");
+  list.innerHTML = saved.map(item => `<div class="saved-receipt-item"><span class="saved-receipt-icon" aria-hidden="true">▤</span><span class="saved-receipt-copy"><strong>${safeText(item.title)}</strong><small>${dateLabel(item.date)} · <b>${formatMoney(item.amount)}</b></small></span><div class="saved-receipt-actions"><button class="saved-receipt-view" type="button" data-receipt-path="${encodeURIComponent(item.receiptPath)}">View original</button><button class="saved-receipt-delete" type="button" data-delete-receipt="${encodeURIComponent(item.receiptPath)}">Delete</button></div></div>`).join("");
 }
 function clearErrors() { ["title","amount","date","category"].forEach(key=>$(key+"-error").textContent=""); }
 function validate(values) {
@@ -592,9 +620,22 @@ form.addEventListener("submit",async event=>{
     expenses.push(item); persist(); render(); resetForm(); showToast("Expense added."); await syncCreate(item);
   }
 });
-$("saved-receipts-list").addEventListener("click", event => {
-  const button = event.target.closest("button[data-receipt-path]");
-  if (button) openSavedReceipt(decodeURIComponent(button.dataset.receiptPath));
+$("saved-receipts-list").addEventListener("click", async event => {
+  const viewButton = event.target.closest("button[data-receipt-path]");
+  if (viewButton) { openSavedReceipt(decodeURIComponent(viewButton.dataset.receiptPath)); return; }
+  const deleteButton = event.target.closest("button[data-delete-receipt]");
+  if (!deleteButton) return;
+  const path = decodeURIComponent(deleteButton.dataset.deleteReceipt);
+  const item = expenses.find(expense => expense.receiptPath === path);
+  if (!item || !currentUser || !path.startsWith(currentUser.id + "/")) { showToast("This saved bill is not available for the signed-in account.", true); return; }
+  if (!await askSavedBillDelete()) return;
+  deleteButton.disabled = true;
+  const { error } = await supabase.storage.from("receipt-images").remove([path]);
+  if (error) { deleteButton.disabled = false; showToast("Could not delete the saved bill: " + error.message, true); return; }
+  expenses = expenses.map(expense => expense.receiptPath === path ? {...expense, receiptPath: null} : expense);
+  persist(); render();
+  await syncUpdate();
+  showToast("Saved bill deleted. The expense itself is still available.");
 });
 $("expense-rows").addEventListener("click",async event=>{
   const button=event.target.closest("button[data-action]"); if(!button)return;
