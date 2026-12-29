@@ -545,18 +545,14 @@ function askSavedBillDelete() {
 }
 function renderSavedReceipts() {
   const list = $("saved-receipts-list");
-  // A receipt path uniquely identifies an uploaded original; collapse duplicate rows.
-  const byReceiptPath = new Map();
-  [...expenses].filter(item => item.receiptPath).sort((a,b) => b.date.localeCompare(a.date)).forEach(item => {
-    if (!byReceiptPath.has(item.receiptPath)) byReceiptPath.set(item.receiptPath, item);
-  });
-  const saved = [...byReceiptPath.values()];
+  // Show each expense separately, even if two expenses happen to reference one uploaded image.
+  const saved = [...expenses].filter(item => item.receiptPath).sort((a,b) => b.date.localeCompare(a.date));
   $("saved-receipts-count").textContent = `${saved.length} saved bill${saved.length === 1 ? "" : "s"}`;
   if (!saved.length) {
     list.innerHTML = '<div class="empty-state compact"><strong>No saved bills yet</strong><p>Take or upload a bill photo, then save its expense to keep the original here.</p></div>';
     return;
   }
-  list.innerHTML = saved.map(item => `<div class="saved-receipt-item"><span class="saved-receipt-icon" aria-hidden="true">▤</span><span class="saved-receipt-copy"><strong>${safeText(item.title)}</strong><small>${dateLabel(item.date)} · <b>${formatMoney(item.amount)}</b></small></span><div class="saved-receipt-actions"><button class="saved-receipt-view" type="button" data-receipt-path="${encodeURIComponent(item.receiptPath)}">View original</button><button class="saved-receipt-delete" type="button" data-delete-receipt="${encodeURIComponent(item.receiptPath)}">Delete</button></div></div>`).join("");
+  list.innerHTML = saved.map(item => `<div class="saved-receipt-item"><span class="saved-receipt-icon" aria-hidden="true">▤</span><span class="saved-receipt-copy"><strong>${safeText(item.title)}</strong><small>${dateLabel(item.date)} · <b>${formatMoney(item.amount)}</b></small></span><div class="saved-receipt-actions"><button class="saved-receipt-view" type="button" data-receipt-id="${safeText(item.id)}">View original</button><button class="saved-receipt-delete" type="button" data-delete-receipt-id="${safeText(item.id)}">Delete</button></div></div>`).join("");
 }
 function clearErrors() { ["title","amount","date","category"].forEach(key=>$(key+"-error").textContent=""); }
 function validate(values) {
@@ -621,21 +617,29 @@ form.addEventListener("submit",async event=>{
   }
 });
 $("saved-receipts-list").addEventListener("click", async event => {
-  const viewButton = event.target.closest("button[data-receipt-path]");
-  if (viewButton) { openSavedReceipt(decodeURIComponent(viewButton.dataset.receiptPath)); return; }
-  const deleteButton = event.target.closest("button[data-delete-receipt]");
+  const viewButton = event.target.closest("button[data-receipt-id]");
+  if (viewButton) {
+    const viewItem = expenses.find(expense => expense.id === viewButton.dataset.receiptId);
+    if (viewItem?.receiptPath) openSavedReceipt(viewItem.receiptPath);
+    return;
+  }
+  const deleteButton = event.target.closest("button[data-delete-receipt-id]");
   if (!deleteButton) return;
-  const path = decodeURIComponent(deleteButton.dataset.deleteReceipt);
-  const item = expenses.find(expense => expense.receiptPath === path);
-  if (!item || !currentUser || !path.startsWith(currentUser.id + "/")) { showToast("This saved bill is not available for the signed-in account.", true); return; }
+  const item = expenses.find(expense => expense.id === deleteButton.dataset.deleteReceiptId);
+  const path = item?.receiptPath;
+  if (!item || !currentUser || !path || !path.startsWith(currentUser.id + "/")) { showToast("This saved bill is not available for the signed-in account.", true); return; }
   if (!await askSavedBillDelete()) return;
   deleteButton.disabled = true;
-  const { error } = await supabase.storage.from("receipt-images").remove([path]);
-  if (error) { deleteButton.disabled = false; showToast("Could not delete the saved bill: " + error.message, true); return; }
-  expenses = expenses.map(expense => expense.receiptPath === path ? {...expense, receiptPath: null} : expense);
+  // Keep the shared image while any other expense still references it.
+  const usedElsewhere = expenses.some(expense => expense.id !== item.id && expense.receiptPath === path);
+  if (!usedElsewhere) {
+    const { error } = await supabase.storage.from("receipt-images").remove([path]);
+    if (error) { deleteButton.disabled = false; showToast("Could not delete the saved bill: " + error.message, true); return; }
+  }
+  expenses = expenses.map(expense => expense.id === item.id ? {...expense, receiptPath: null} : expense);
   persist(); render();
   await syncUpdate();
-  showToast("Saved bill deleted. The expense itself is still available.");
+  showToast("Saved bill deleted. Other saved bills and the expense itself are still available.");
 });
 $("expense-rows").addEventListener("click",async event=>{
   const button=event.target.closest("button[data-action]"); if(!button)return;
