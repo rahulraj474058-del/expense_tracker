@@ -69,6 +69,32 @@ export function initAuth({ onLogin, onLogout }) {
 
   document.getElementById("auth-switch").addEventListener("click", () => {
     setMode(mode === "login" ? "signup" : "login");
+    document.getElementById("auth-resend-confirmation").hidden = true;
+  });
+
+  document.getElementById("auth-resend-confirmation").addEventListener("click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const button = document.getElementById("auth-resend-confirmation");
+    if (!email) {
+      showMessage("Enter your email address first, then resend the confirmation.", true);
+      document.getElementById("auth-email").focus();
+      return;
+    }
+    button.disabled = true;
+    showMessage("Requesting a new confirmation email…");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/` }
+      });
+      if (error) throw error;
+      showMessage("Supabase accepted the resend request. Check Inbox, Spam and Promotions; if it still does not arrive, email delivery settings need attention.");
+    } catch (error) {
+      showMessage(error.message || "Could not resend the confirmation email. Please try again later.", true);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   document.getElementById("google-signin").addEventListener("click", async () => {
@@ -119,10 +145,14 @@ export function initAuth({ onLogin, onLogout }) {
         if (error) throw error;
         if (data.session) {
           showMessage("Account created. Opening PocketTrack…");
-        } else {
-          showMessage("Confirmation email sent. Verify your email, then sign in.");
+        } else if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
           setMode("login");
-          showMessage("Confirmation email sent. Verify your email, then sign in.");
+          document.getElementById("auth-resend-confirmation").hidden = true;
+          showMessage("An account may already exist with this email. Sign in, or use password reset if needed.", true);
+        } else {
+          setMode("login");
+          document.getElementById("auth-resend-confirmation").hidden = false;
+          showMessage("Signup request accepted. A confirmation email may take a moment. If it does not arrive, use Resend confirmation email.");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
