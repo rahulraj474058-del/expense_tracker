@@ -840,6 +840,23 @@ mobileMenuButton.addEventListener("click",()=>{
 document.querySelectorAll("#app-sidebar .nav-link").forEach(link=>link.addEventListener("click",closeMobileMenu));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMobileMenu();});
 
+// Close the mobile navigation with a deliberate left swipe.
+const sidebarElement=$("app-sidebar");
+let sidebarTouchStart=null;
+sidebarElement.addEventListener("touchstart",event=>{
+  if(!appShell.classList.contains("mobile-nav-open"))return;
+  const touch=event.changedTouches[0];
+  sidebarTouchStart={x:touch.clientX,y:touch.clientY};
+},{passive:true});
+sidebarElement.addEventListener("touchend",event=>{
+  if(!sidebarTouchStart)return;
+  const touch=event.changedTouches[0];
+  const dx=touch.clientX-sidebarTouchStart.x;
+  const dy=touch.clientY-sidebarTouchStart.y;
+  sidebarTouchStart=null;
+  if(dx < -65 && Math.abs(dx)>Math.abs(dy)*1.25)closeMobileMenu();
+},{passive:true});
+
 // Private profile image stored in the user's own Supabase Storage folder.
 function initials(name){
   return (name||"PT").trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||"").join("")||"PT";
