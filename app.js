@@ -59,10 +59,12 @@ function restoreScanFieldSnapshot() {
   for (const id of scanFieldIds) $(id).value = scanFieldSnapshot[id] ?? "";
   scanFieldSnapshot = null;
 }
-function setScanStatus(message, isError=false) {
+function setScanStatus(message, isError=false, isComplete=false) {
   const status = $("scan-status");
   status.textContent = message;
   status.classList.toggle("error", isError);
+  status.classList.toggle("processing", !isError && !isComplete);
+  status.classList.toggle("complete", !isError && isComplete);
 }
 function inferExpenseCategory(text) {
   const value = String(text || "").toLowerCase();
@@ -316,7 +318,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
       : handwritingError
         ? 'Handwriting model unavailable; standard OCR fallback used. ' + (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low.')
         : (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low, so check the text carefully.');
-    setScanStatus(found.length ? 'Read ' + found.join(', ') + '. ' + confidenceNote + ' Please review every field; OCR can make mistakes.' : 'Text was read, but key fields need manual entry. ' + confidenceNote + ' Please review the note.');
+    setScanStatus(found.length ? 'Read ' + found.join(', ') + '. ' + confidenceNote + ' Please review every field; OCR can make mistakes.' : 'Text was read, but key fields need manual entry. ' + confidenceNote + ' Please review the note.', false, true);
   } catch (error) {
     setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
   } finally {
