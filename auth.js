@@ -96,30 +96,6 @@ export function initAuth({ onLogin, onLogout }) {
     }
   });
 
-  const googleButton = document.getElementById("google-signin");
-  googleButton.addEventListener("click", async event => {
-    event.preventDefault();
-    if (googleButton.disabled) return;
-    googleButton.disabled = true;
-    showMessage("Opening Google sign-in…");
-    try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/`,
-          queryParams: { prompt: "select_account" },
-          skipBrowserRedirect: true
-        }
-      });
-      if (error) throw error;
-      if (!data?.url) throw new Error("Google sign-in link was not returned. Please try again.");
-      window.location.assign(data.url);
-    } catch (error) {
-      showMessage(error.message || "Google sign-in could not start. Please try again.", true);
-      googleButton.disabled = false;
-    }
-  });
-
   document.getElementById("auth-form").addEventListener("submit", async event => {
     event.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
