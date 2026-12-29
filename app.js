@@ -731,7 +731,7 @@ $("expense-rows").addEventListener("click",async event=>{
   }
 });
 $("new-expense-btn").addEventListener("click",()=>{resetForm();$("form-panel").scrollIntoView({behavior:"smooth",block:"center"});$("expense-title").focus();});
-$("close-form").addEventListener("click",()=>{resetForm();});
+
 $("cancel-edit").addEventListener("click",resetForm);
 monthFilter.addEventListener("change",async()=>{if(currentUser){try{const budgets=await loadCloudBudgets(supabase,currentUser.id);cloudBudgets=budgets;}catch(error){showToast("Could not load cloud budget: "+error.message,true);}}renderDashboard();renderBudget();});
 $("budget-form").addEventListener("submit",async event=>{

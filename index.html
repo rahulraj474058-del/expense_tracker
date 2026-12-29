@@ -13,6 +13,18 @@
   <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
   <script type="module" src="app.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+/* Modern theme picker lives inside the hamburger/sidebar navigation. */
+.sidebar-theme-card{margin:0 0 18px;padding:13px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(92,111,255,.10),rgba(147,91,245,.08));box-shadow:0 8px 22px rgba(36,48,91,.06)}
+.sidebar-theme-heading{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.sidebar-theme-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(135deg,#4169ee,#9658e8);color:#fff;font-size:17px;box-shadow:0 5px 12px rgba(89,91,220,.22)}
+.sidebar-theme-heading>span:last-child{display:grid;gap:2px}.sidebar-theme-heading strong{font:800 12px Manrope,sans-serif;color:var(--ink)}.sidebar-theme-heading small{font-size:10px;color:var(--muted)}
+.sidebar-theme-control{display:grid;gap:6px;width:100%;color:var(--muted);font-size:10px;font-weight:700}
+.sidebar-theme-control select{width:100%;min-height:39px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font:700 12px "DM Sans",sans-serif;outline:none;box-shadow:0 2px 8px rgba(30,45,80,.04)}
+.sidebar-theme-control select:focus-visible{border-color:var(--purple);box-shadow:0 0 0 3px rgba(104,91,225,.16)}
+body[data-theme="dark"] .sidebar-theme-card{background:linear-gradient(145deg,rgba(118,111,255,.14),rgba(48,58,91,.38));border-color:#3b4963}
+.close-form{display:none!important}
+</style>
 </head>
 <body>
   <section class="auth-screen" id="auth-screen">
@@ -122,6 +134,10 @@
   <div class="app-shell">
     <aside class="sidebar" id="app-sidebar">
       <a class="brand" href="#" aria-label="PocketTrack home"><svg class="pockettrack-logo" viewBox="0 0 48 48" role="img" aria-label="PocketTrack logo"><defs><linearGradient id="ptLogo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2878ff"/><stop offset="1" stop-color="#7845ed"/></linearGradient></defs><rect x="4" y="9" width="35" height="31" rx="9" fill="url(#ptLogo)"/><path d="M10 9V6a3 3 0 0 1 3-3h23a4 4 0 0 1 4 4v6" fill="none" stroke="#312c91" stroke-width="3"/><path d="M32 17h10a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H32a8 8 0 0 1 0-16Z" fill="#fff"/><circle cx="35" cy="25" r="2.5" fill="#6748ed"/></svg><span class="brand-copy"><strong>PocketTrack</strong><small>Track · Plan · Grow</small></span></a>
+      <div class="sidebar-theme-card">
+        <div class="sidebar-theme-heading"><span class="sidebar-theme-icon">✦</span><span><strong>Appearance</strong><small>Choose your colour mood</small></span></div>
+        <label class="theme-control sidebar-theme-control" for="theme-select"><span>Theme</span><select id="theme-select" aria-label="Choose colour theme"><option value="light">☀️  Light</option><option value="dark">🌙  Midnight</option><option value="purple">✦  Violet</option><option value="ocean">◉  Ocean</option></select></label>
+      </div>
       <div class="side-label">WORKSPACE</div>
       <a class="nav-link active" href="#dashboard"><span>▦</span> Overview</a>
       <a class="nav-link" href="#expenses"><span>↕</span> Transactions</a>
@@ -145,7 +161,7 @@
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label">YOUR FINANCES</p><h1>Expense overview</h1></div>
-        <div class="topbar-right"><label class="theme-control">Theme <select id="theme-select" aria-label="Choose colour theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option><option value="ocean">Ocean</option></select></label><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="topbar-profile"><span class="avatar" id="topbar-avatar">PT</span><span class="topbar-user-name" id="topbar-user-name">Account</span></div><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar"><span></span><span></span><span></span></button></div>
+        <div class="topbar-right"><span class="local-pill"><span class="status-dot"></span> Cloud sync active</span><button class="secondary-button" id="signout-btn" type="button">Sign out</button><div class="topbar-profile"><span class="avatar" id="topbar-avatar">PT</span><span class="topbar-user-name" id="topbar-user-name">Account</span></div><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar"><span></span><span></span><span></span></button></div>
       </header>
 
       <section id="dashboard" class="dashboard-section">
@@ -162,7 +178,7 @@
 
 
           <aside class="panel form-panel dashboard-expense-panel" id="form-panel">
-            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div><button class="close-form" id="close-form" type="button" aria-label="Close form">×</button></div>
+            <div class="panel-heading"><div><h3 id="form-title">Add an expense</h3><p>Enter the details below.</p></div></div>
             <div class="receipt-scan-tools" aria-label="Receipt and QR scanner">
               <div class="scan-tools-heading"><div><strong>Smart Scan</strong><small>Read a receipt or QR code before saving</small></div></div>
               <input id="receipt-image" type="file" accept="image/*" hidden>
