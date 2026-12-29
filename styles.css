@@ -1314,3 +1314,12 @@ body[data-theme="sunset"] .scan-status{background:#fff0eb;color:#783d4b!importan
 /* Profile photo crop and adjustment */
 .profile-photo-actions{display:flex;flex-wrap:wrap;gap:8px}
 .profile-photo-actions[hidden]{display:none!important}.profile-crop-modal[hidden]{display:none}.profile-crop-modal{position:fixed;inset:0;z-index:1001;background:rgba(10,15,28,.8);display:grid;place-items:center;padding:16px}.profile-crop-dialog{width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.32)}.profile-crop-stage{height:min(55vh,480px);min-height:230px;background:#101827;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:12px}.profile-crop-stage img{display:block;max-width:100%;max-height:100%}
+
+
+/* Eye controls for all Change password fields. */
+.settings-password-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+.settings-password-wrap input{width:100%;min-width:0;padding-right:48px}
+.settings-password-wrap .settings-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;padding:6px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.settings-password-wrap .settings-password-toggle:hover{background:var(--paper);color:var(--purple)}
+.settings-password-toggle svg{display:block;width:19px;height:19px}
+.settings-password-toggle:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
