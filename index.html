@@ -188,6 +188,11 @@
                 <small>Keep the full QR code visible in the frame.</small>
               </div>
               <p id="scan-status" class="scan-status" role="status" aria-live="polite">Use OCR for receipts or the QR camera/image scanner for QR codes. Review all detected details before saving.</p>
+              <section class="scan-result-panel" id="scan-result-panel" aria-live="polite" hidden>
+                <strong id="scan-result-heading">Scan result</strong>
+                <pre id="scan-result-text"></pre>
+                <small>Check the detected text and expense fields before saving. Scanning does not make a payment.</small>
+              </section>
             </div>
             <form id="expense-form" novalidate>
               <input type="hidden" id="expense-id">
