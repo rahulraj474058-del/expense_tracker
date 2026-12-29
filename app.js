@@ -976,7 +976,17 @@ $("profile-form").addEventListener("submit",async event=>{
   if(rawPhone&&profilePhoneIntl&&window.intlTelInputUtils&&!profilePhoneIntl.isValidNumber()){
     setProfileSaveStatus("Please enter a valid phone number for the selected country code.","error");return;
   }
-  const phoneNumber=rawPhone&&profilePhoneIntl?profilePhoneIntl.getNumber():rawPhone;
+  let phoneNumber="";
+  if(rawPhone&&profilePhoneIntl){
+    const pluginNumber=profilePhoneIntl.getNumber();
+    const digits=rawPhone.replace(/\\D/g,"").replace(/^0+/,"");
+    const dialCode=String(profilePhoneIntl.getSelectedCountryData()?.dialCode||"");
+    phoneNumber=pluginNumber&&/^\\+[1-9]\\d{6,14}$/.test(pluginNumber)
+      ?pluginNumber
+      :(rawPhone.startsWith("+")?"+"+rawPhone.replace(/\\D/g,""):(dialCode&&digits?"+"+dialCode+digits:rawPhone));
+  }else if(rawPhone){
+    phoneNumber=rawPhone.startsWith("+")?"+"+rawPhone.replace(/\\D/g,""):rawPhone;
+  }
   if(fullName.length<2){setProfileSaveStatus("Please enter at least 2 characters for your name.","error");return;}
   const originalLabel=saveButton.textContent;
   saveButton.disabled=true;saveButton.textContent="Saving…";
