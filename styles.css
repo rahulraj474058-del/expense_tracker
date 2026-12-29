@@ -1139,3 +1139,56 @@ th{font-size:10px}td{font-size:11px}.expense-title{font-size:12px}.expense-note{
  .table-scroll-hint{font-size:11px}
  .sidebar{touch-action:pan-y}
 }
+
+
+/* PocketTrack dashboard visual refresh — inspired by contemporary SaaS finance products. */
+#dashboard{position:relative;isolation:isolate}
+#dashboard>.section-heading{position:relative;align-items:center;margin:0 0 20px;padding:23px 24px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 88% 15%,rgba(126,104,245,.17),transparent 34%),linear-gradient(120deg,var(--white),var(--paper));box-shadow:0 12px 34px rgba(34,48,88,.055);overflow:hidden}
+#dashboard>.section-heading:after{content:"";position:absolute;right:22%;bottom:-58px;width:150px;height:150px;border:1px solid rgba(120,105,230,.13);border-radius:50%;box-shadow:0 0 0 18px rgba(120,105,230,.035),0 0 0 38px rgba(120,105,230,.025);pointer-events:none}
+#dashboard>.section-heading h2{font:800 clamp(20px,2vw,25px) var(--font-display);letter-spacing:-.045em;color:var(--ink)}
+#dashboard>.section-heading p{margin-top:5px;color:var(--muted);font-size:13px}
+#dashboard .month-control{position:relative;z-index:1;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--muted);box-shadow:0 3px 12px rgba(30,45,80,.04)}
+#dashboard .stats-grid{gap:14px;margin-bottom:18px}
+#dashboard .stat-card{position:relative;min-height:142px;padding:19px 19px 17px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(150deg,var(--white),var(--paper));box-shadow:0 8px 24px rgba(31,45,78,.055);overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#dashboard .stat-card:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(31,45,78,.10);border-color:rgba(105,94,220,.32)}
+#dashboard .stat-card:not(.primary-stat):before{content:"";position:absolute;top:0;left:18px;right:18px;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#7185ee,#a88cf3);opacity:.8}
+#dashboard .stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;font-weight:700}
+#dashboard .stat-icon,#dashboard .stat-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(111,104,230,.11);color:var(--purple);font-size:17px}
+#dashboard .stat-card>strong{display:block;margin:13px 0 5px;color:var(--ink);font:800 clamp(22px,2vw,28px) var(--font-display);letter-spacing:-.045em}
+#dashboard .stat-card small{color:var(--muted);font-size:11px;font-weight:600}
+#dashboard .stat-card.primary-stat{border:0;background:linear-gradient(132deg,#4f5de2 0%,#6651d7 54%,#8658dc 100%);box-shadow:0 13px 28px rgba(86,83,211,.22)}
+#dashboard .primary-stat .stat-top,#dashboard .primary-stat>strong,#dashboard .primary-stat small{color:#fff}
+#dashboard .primary-stat .stat-symbol{background:rgba(255,255,255,.17);color:#fff}
+#dashboard .primary-stat .stat-accent{position:absolute;right:-28px;bottom:-52px;width:150px;height:150px;border:1px solid rgba(255,255,255,.19);border-radius:50%;box-shadow:0 0 0 17px rgba(255,255,255,.055),0 0 0 36px rgba(255,255,255,.035)}
+#dashboard .dashboard-expense-panel,#dashboard .budget-panel,#dashboard .category-panel{border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 9px 28px rgba(31,45,78,.055)}
+#dashboard .dashboard-expense-panel{padding:21px}
+#dashboard .panel-heading h3{font:800 16px var(--font-display);letter-spacing:-.025em}
+#dashboard .panel-heading p{color:var(--muted)}
+#dashboard .receipt-scan-tools{padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(135deg,rgba(105,112,232,.075),rgba(142,104,224,.045))}
+#dashboard .scan-tools-heading strong{font:800 14px var(--font-display)}
+#dashboard .scan-source-actions{gap:9px}
+#dashboard .scan-source-actions button,#dashboard .scan-actions button{min-height:42px;border-radius:10px;font-size:12px}
+#dashboard #expense-form{padding-top:17px}
+#dashboard #expense-form input,#dashboard #expense-form select,#dashboard #expense-form textarea{border-radius:10px;border-color:var(--line);background:var(--paper);transition:border-color .18s ease,box-shadow .18s ease}
+#dashboard #expense-form input:focus,#dashboard #expense-form select:focus,#dashboard #expense-form textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(105,94,220,.13);outline:0}
+#dashboard .form-actions .primary-button{min-height:44px;border-radius:11px;box-shadow:0 7px 16px rgba(84,83,207,.18)}
+#dashboard .budget-panel{padding:21px;gap:20px}
+#dashboard .budget-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(103,96,224,.12);color:var(--purple);font-weight:900}
+#dashboard .budget-numbers strong{font:800 25px var(--font-display);letter-spacing:-.04em}
+#dashboard .budget-track{height:10px;border-radius:20px;background:var(--paper);overflow:hidden}
+#dashboard .budget-fill{border-radius:20px;background:linear-gradient(90deg,#5c6ee8,#9b72ed)}
+#dashboard .budget-form input{min-height:42px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+#dashboard .budget-form button{min-height:42px;border-radius:10px}
+#dashboard .category-panel{padding:20px}
+#dashboard .category-panel .subtle-tag{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.06em}
+#dashboard .category-line{padding:11px 0;border-bottom:1px solid var(--line)}
+#dashboard .category-line:last-child{border-bottom:0}
+body[data-theme="dark"] #dashboard>.section-heading{background:radial-gradient(circle at 88% 15%,rgba(139,124,245,.19),transparent 34%),linear-gradient(120deg,#17243a,#121d30);border-color:#2e3d56}
+body[data-theme="dark"] #dashboard .stat-card:not(.primary-stat){background:linear-gradient(145deg,#1c2a40,#151f32);border-color:#2d3c55}
+body[data-theme="dark"] #dashboard .dashboard-expense-panel,body[data-theme="dark"] #dashboard .budget-panel,body[data-theme="dark"] #dashboard .category-panel{background:linear-gradient(145deg,#19263a,#141f31);border-color:#2d3b52}
+body[data-theme="dark"] #dashboard .receipt-scan-tools{background:linear-gradient(135deg,rgba(118,111,255,.12),rgba(48,58,91,.22));border-color:#34435c}
+body[data-theme="dark"] #dashboard #expense-form input,body[data-theme="dark"] #dashboard #expense-form select,body[data-theme="dark"] #dashboard #expense-form textarea,body[data-theme="dark"] #dashboard .budget-form input{background:#101a2b;border-color:#34435c;color:#edf3ff}
+body[data-theme="purple"] #dashboard>.section-heading{background:radial-gradient(circle at 90% 10%,rgba(139,92,246,.14),transparent 35%),linear-gradient(120deg,#fff,#f7f4ff)}
+body[data-theme="ocean"] #dashboard>.section-heading{background:radial-gradient(circle at 90% 10%,rgba(8,126,174,.13),transparent 35%),linear-gradient(120deg,#fff,#f2f9fc)}
+@media(max-width:760px){#dashboard>.section-heading{align-items:flex-start;gap:13px;padding:18px 16px;flex-direction:column}#dashboard>.section-heading:after{right:4%;bottom:-75px}#dashboard .stats-grid{gap:10px}#dashboard .stat-card{min-height:126px;padding:15px 13px;border-radius:14px}#dashboard .stat-card>strong{font-size:21px}#dashboard .dashboard-expense-panel,#dashboard .budget-panel,#dashboard .category-panel{padding:16px;border-radius:15px}#dashboard .receipt-scan-tools{padding:12px}#dashboard .scan-source-actions button{flex:1 1 42%;}}
+@media(prefers-reduced-motion:reduce){#dashboard .stat-card{transition:none}#dashboard .stat-card:hover{transform:none}}
