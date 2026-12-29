@@ -394,6 +394,7 @@ body[data-theme="dark"] .platform-icon.apple-platform{background:#f1f2f5;color:#
 .scan-actions{display:flex;gap:8px;margin-top:9px}
 .scan-actions .secondary-button{flex:1;padding:8px 9px;font-size:9px}
 .scan-status{font-size:12px;line-height:1.55;font-weight:700;color:var(--muted);margin:10px 0 0}
+.scan-status:empty{display:none}
 .scan-status.processing,.scan-status.error{color:#e53945;font-weight:800}
 .scan-status.complete{color:#fff;font-weight:800}
 .scan-actions button:disabled{opacity:.55;cursor:wait}
