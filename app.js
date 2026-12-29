@@ -816,10 +816,8 @@ initAuth({
     showToast("Welcome to PocketTrack. Your account is connected.");
   },
   onLogout: async () => {
+    // Keep the in-memory snapshot intact while signed out. Cloud data is reloaded for the next authenticated user.
     currentUser = null;
-    cloudBudgets = {};
-    expenses = [];
-    render();
   }
 });
 
@@ -840,22 +838,27 @@ mobileMenuButton.addEventListener("click",()=>{
 document.querySelectorAll("#app-sidebar .nav-link").forEach(link=>link.addEventListener("click",closeMobileMenu));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMobileMenu();});
 
-// Close the mobile navigation with a deliberate left swipe.
+// Close mobile navigation with a horizontal swipe in either direction.
 const sidebarElement=$("app-sidebar");
-let sidebarTouchStart=null;
-sidebarElement.addEventListener("touchstart",event=>{
+let menuGestureStart=null;
+document.addEventListener("pointerdown",event=>{
   if(!appShell.classList.contains("mobile-nav-open"))return;
-  const touch=event.changedTouches[0];
-  sidebarTouchStart={x:touch.clientX,y:touch.clientY};
+  if(!sidebarElement.contains(event.target)&&!mobileMenuButton.contains(event.target))return;
+  menuGestureStart={x:event.clientX,y:event.clientY};
 },{passive:true});
-sidebarElement.addEventListener("touchend",event=>{
-  if(!sidebarTouchStart)return;
-  const touch=event.changedTouches[0];
-  const dx=touch.clientX-sidebarTouchStart.x;
-  const dy=touch.clientY-sidebarTouchStart.y;
-  sidebarTouchStart=null;
-  if(dx < -65 && Math.abs(dx)>Math.abs(dy)*1.25)closeMobileMenu();
+document.addEventListener("pointerup",event=>{
+  if(!menuGestureStart)return;
+  const dx=event.clientX-menuGestureStart.x;
+  const dy=event.clientY-menuGestureStart.y;
+  menuGestureStart=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.2)closeMobileMenu();
 },{passive:true});
+document.addEventListener("pointercancel",()=>{menuGestureStart=null;},{passive:true});
+document.addEventListener("click",event=>{
+  if(!appShell.classList.contains("mobile-nav-open"))return;
+  if(sidebarElement.contains(event.target)||mobileMenuButton.contains(event.target))return;
+  closeMobileMenu();
+});
 
 // Private profile image stored in the user's own Supabase Storage folder.
 function initials(name){
