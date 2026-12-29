@@ -136,11 +136,23 @@ export function initAuth({ onLogin, onLogout }) {
     }
   });
 
-  document.getElementById("signout-btn").addEventListener("click", async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) { showMessage(error.message, true); return; }
-    showAuth();
-    await onLogout?.();
+  const signoutButton=document.getElementById("signout-btn");
+  signoutButton.addEventListener("click", async event => {
+    event.preventDefault();
+    if(signoutButton.disabled)return;
+    signoutButton.disabled=true;
+    signoutButton.textContent="Signing out…";
+    try {
+      const { error } = await supabase.auth.signOut({scope:"local"});
+      if (error) throw error;
+      showAuth();
+      await onLogout?.();
+    } catch(error) {
+      showMessage(error?.message||"Sign out could not be completed. Please try again.",true);
+    } finally {
+      signoutButton.disabled=false;
+      signoutButton.textContent="Sign out";
+    }
   });
 
   supabase.auth.onAuthStateChange(async (_event, session) => {
