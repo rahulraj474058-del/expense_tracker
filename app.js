@@ -153,7 +153,7 @@ function normalizeReceiptDigits(value) {
 function inferReceiptFields(text) {
   const normalized = normalizeReceiptDigits(text).replace(/\r/g, "");
   const lines = normalized.split("\n").map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean);
-  const generic = /^(?:expense|invoice|tax invoice|receipt|cash memo|bill|bill no\.?|bill number|gstin|date|time|amount|description|qty|quantity|rate|subtotal|sub total|discount|cgst|sgst|igst|grand total|total|amount payable|net amount|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)$/i;
+  const generic = /^(?:expense|invoice|tax invoice|receipt|cash memo|bill|bill no\\.?|bill number|gstin|date|time|amount|description|qty|quantity|rate|subtotal|sub total|discount|cgst|sgst|igst|grand total|total|amount payable|net amount|better choice|best choice|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)$/i;
   const title = lines.find(line => {
     const cleaned = line.replace(/^[^a-zअ-ह0-9]+|[^a-zअ-ह0-9&).'-]+$/gi, "").trim();
     return cleaned.length >= 2 && cleaned.length <= 60 &&
@@ -163,32 +163,40 @@ function inferReceiptFields(text) {
       !/\b(?:total|amount|payable|gst|tax|cash|change|balance|date|time)\b/i.test(cleaned) &&
       !/^\d/.test(cleaned);
   }) || "";
-  const numberPattern = /(?:₹|rs\.?|inr|रु\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
-  const totalLabel = /(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)/i;
+  // Prefer explicit final-total labels; never match "total" inside "subtotal".
+  const grandTotalLabel = /\\bgrand\\s*total\\b|\\btotal\\s*amount\\b|\\bamount\\s*payable\\b|\\bnet\\s*amount\\b|\\bbill\\s*total\\b|कुल\\s*(?:राशि|योग)|देय\\s*राशि/i;
+  const plainTotalLabel = /^\\s*total\\s*(?:amount)?\\s*[:：-]?\\s*$/i;
+  const numberPattern = /(?:₹|rs\\.?|inr|रु\\.?)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i;
+  const readAmountNear = (index) => {
+    const sameLine = lines[index].match(numberPattern);
+    const nextLine = (lines[index + 1] || "").match(numberPattern);
+    const candidate = sameLine || nextLine;
+    if (!candidate) return null;
+    const value = Number(candidate[1].replace(/,/g, ""));
+    return Number.isFinite(value) && value > 0 && value < 100000000 ? value : null;
+  };
   let amount = null;
   for (let i = 0; i < lines.length; i++) {
-    if (!totalLabel.test(lines[i])) continue;
-    const sameLine = lines[i].match(numberPattern);
-    const nextLine = (lines[i + 1] || "").match(numberPattern);
-    const candidate = sameLine || nextLine;
-    if (candidate) {
-      const value = Number(candidate[1].replace(/,/g, ""));
-      if (Number.isFinite(value) && value > 0 && value < 100000000) { amount = value; break; }
+    if (/\\bsub\\s*total\\b/i.test(lines[i])) continue;
+    if (grandTotalLabel.test(lines[i])) {
+      amount = readAmountNear(i);
+      if (amount !== null) break;
     }
   }
   if (amount === null) {
-    const currencyMatches = [...normalized.matchAll(/(?:₹|rs\.?|inr|रु\.?)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi)]
+    for (let i = 0; i < lines.length; i++) {
+      if (/\\bsub\\s*total\\b/i.test(lines[i])) continue;
+      if (plainTotalLabel.test(lines[i])) {
+        amount = readAmountNear(i);
+        if (amount !== null) break;
+      }
+    }
+  }
+  if (amount === null) {
+    const currencyMatches = [...normalized.matchAll(/(?:₹|rs\\.?|inr|रु\\.?)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/gi)]
       .map(match => Number(match[1].replace(/,/g, "")))
       .filter(value => Number.isFinite(value) && value > 0 && value < 100000000);
     if (currencyMatches.length) amount = Math.max(...currencyMatches);
-  }
-  if (amount === null) {
-    const numericCandidates = lines
-      .filter(line => totalLabel.test(line) || /(?:payable|देय)/i.test(line))
-      .flatMap(line => [...line.matchAll(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g)])
-      .map(match => Number(match[0].replace(/,/g, "")))
-      .filter(value => Number.isFinite(value) && value > 0 && value < 100000000);
-    if (numericCandidates.length) amount = numericCandidates[0];
   }
   const dateMatch = normalized.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/);
   let date = "";
