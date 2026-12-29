@@ -174,70 +174,24 @@ function inferReceiptFields(text) {
   return { title: title || "", amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
 }
 async function prepareReceiptImageVariants(file) {
+  // Keep OCR preprocessing lightweight: one correctly-sized canvas instead of
+  // generating several unused grayscale/threshold variants.
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(2.5, 3200 / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const makeCanvas = () => {
+  try {
+    const maxDimension = 2200;
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
-  };
-  const original = makeCanvas();
-  const originalContext = original.getContext("2d", { willReadFrequently: true });
-  if (!originalContext) { bitmap.close?.(); return [file]; }
-  originalContext.drawImage(bitmap, 0, 0, width, height);
-  const grayCanvas = makeCanvas();
-  const grayContext = grayCanvas.getContext("2d", { willReadFrequently: true });
-  if (!grayContext) { bitmap.close?.(); return [original]; }
-  grayContext.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close?.();
-  const pixels = grayContext.getImageData(0, 0, width, height);
-  const histogram = new Uint32Array(256);
-  let sum = 0;
-  const pixelCount = pixels.data.length / 4;
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const gray = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
-    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray;
-    histogram[gray]++;
-    sum += gray;
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d", { willReadFrequently: false });
+    if (!context) return [file];
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return [canvas];
+  } finally {
+    bitmap.close?.();
   }
-  grayContext.putImageData(pixels, 0, 0);
-  let backgroundWeight = 0;
-  let backgroundSum = 0;
-  let bestVariance = -1;
-  let otsuCutoff = 150;
-  for (let level = 0; level < 256; level++) {
-    backgroundWeight += histogram[level];
-    if (!backgroundWeight) continue;
-    const foregroundWeight = pixelCount - backgroundWeight;
-    if (!foregroundWeight) break;
-    backgroundSum += level * histogram[level];
-    const backgroundMean = backgroundSum / backgroundWeight;
-    const foregroundMean = (sum - backgroundSum) / foregroundWeight;
-    const variance = backgroundWeight * foregroundWeight * (backgroundMean - foregroundMean) ** 2;
-    if (variance > bestVariance) {
-      bestVariance = variance;
-      otsuCutoff = level;
-    }
-  }
-  const contrast = makeCanvas();
-  const contrastContext = contrast.getContext("2d", { willReadFrequently: true });
-  const binary = makeCanvas();
-  const binaryContext = binary.getContext("2d", { willReadFrequently: true });
-  const contrastPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
-  const binaryPixels = new ImageData(new Uint8ClampedArray(pixels.data), width, height);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const gray = pixels.data[i];
-    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.7 + 128));
-    contrastPixels.data[i] = contrastPixels.data[i + 1] = contrastPixels.data[i + 2] = enhanced;
-    const value = gray < otsuCutoff ? 0 : 255;
-    binaryPixels.data[i] = binaryPixels.data[i + 1] = binaryPixels.data[i + 2] = value;
-  }
-  contrastContext.putImageData(contrastPixels, 0, 0);
-  binaryContext.putImageData(binaryPixels, 0, 0);
-  return [original, grayCanvas, contrast, binary];
 }
 function scoreReceiptOcrResult(text, confidence) {
   const value = String(text || "").trim();
@@ -271,7 +225,7 @@ function clearReceiptImage(message = "Selected receipt image removed. Choose Cam
   $("receipt-file-name").textContent = "";
   clearReceiptPreview();
   $("receipt-file-row").hidden = true;
-  setScanStatus(message);
+  setScanStatus("");
 }
 $("receipt-image").addEventListener("change", () => {
   const file = $("receipt-image").files?.[0];
@@ -281,7 +235,7 @@ $("receipt-image").addEventListener("change", () => {
     $("receipt-file-name").textContent = file.name;
     showReceiptPreview(file);
     $("receipt-file-row").hidden = false;
-    setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
+    setScanStatus("");
   } else {
     clearReceiptImage("No image selected. Choose Camera or Upload to add a receipt.");
   }
@@ -614,7 +568,7 @@ function validate(values) {
 function resetForm() {
   scanFieldSnapshot = null;
   form.reset(); editingId=null; $("expense-id").value=""; $("expense-date").value=todayISO();
-  $("receipt-image").value = ""; receiptOriginalFile = null; receiptCroppedFile = null; $("receipt-file-name").textContent = ""; $("receipt-file-row").hidden = true; clearReceiptPreview();
+  $("receipt-image").value = ""; receiptOriginalFile = null; receiptCroppedFile = null; $("receipt-file-name").textContent = ""; $("receipt-file-row").hidden = true; clearReceiptPreview(); setScanStatus("");
   $("form-title").textContent="Add an expense"; $("save-expense").textContent="Save expense"; $("cancel-edit").style.display="none"; clearErrors();
 }
 function startEdit(id) {
