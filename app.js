@@ -775,7 +775,7 @@ $("cancel-edit").style.display="none";
 const themeSelect = $("theme-select");
 const savedTheme = (() => { try { return localStorage.getItem("pockettrack-theme") || "light"; } catch { return "light"; } })();
 function applyTheme(theme) {
-  const allowed = ["light","dark","purple","ocean"];
+  const allowed = ["light","dark","purple","ocean","forest","cosmic","starlight","sunset"];
   const selected = allowed.includes(theme) ? theme : "light";
   document.body.dataset.theme = selected;
   themeSelect.value = selected;
