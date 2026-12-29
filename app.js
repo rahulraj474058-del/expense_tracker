@@ -49,19 +49,20 @@ async function tryHindiHandwritingOcr(file) {
 if (HANDWRITING_OCR_ENDPOINT && $('handwriting-ocr-optin-row')) {
   $('handwriting-ocr-optin-row').hidden = false;
 }
+const scanFieldIds = ["expense-title", "expense-amount", "expense-date", "expense-category", "expense-note"];
+let scanFieldSnapshot = null;
+function captureScanFieldSnapshot() {
+  scanFieldSnapshot = Object.fromEntries(scanFieldIds.map(id => [id, $(id).value]));
+}
+function restoreScanFieldSnapshot() {
+  if (!scanFieldSnapshot) return;
+  for (const id of scanFieldIds) $(id).value = scanFieldSnapshot[id] ?? "";
+  scanFieldSnapshot = null;
+}
 function setScanStatus(message, isError=false) {
   const status = $("scan-status");
   status.textContent = message;
   status.classList.toggle("error", isError);
-}
-function setScanResult(kind, text) {
-  const panel = $("scan-result-panel");
-  const heading = $("scan-result-heading");
-  const output = $("scan-result-text");
-  const value = String(text || "").trim();
-  panel.hidden = !value;
-  heading.textContent = kind === "qr" ? "QR scan result" : "Receipt text detected";
-  output.textContent = value;
 }
 function inferExpenseCategory(text) {
   const value = String(text || "").toLowerCase();
@@ -98,7 +99,7 @@ function parseQrExpense(raw) {
   return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note };
 }
 function applyQrExpense(raw) {
-  setScanResult("qr", raw);
+  captureScanFieldSnapshot();
   const fields = parseQrExpense(raw);
   $("expense-title").value = fields.title;
   if (fields.amount) $("expense-amount").value = fields.amount.toFixed(2);
@@ -224,7 +225,7 @@ function openReceiptPicker(useCamera) {
 $("camera-receipt-btn").addEventListener("click", () => openReceiptPicker(true));
 $("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false));
 function clearReceiptImage(message = "Selected receipt image removed. Choose Camera or Upload to add another image.") {
-  setScanResult("", "");
+  restoreScanFieldSnapshot();
   $("receipt-image").value = "";
   $("receipt-file-name").textContent = "";
   $("receipt-file-row").hidden = true;
@@ -246,7 +247,6 @@ $("scan-receipt-btn").addEventListener("click", async () => {
   button.disabled = true;
   try {
     const file = await getSelectedScanImage();
-    setScanResult("", "");
     setScanStatus("Reading receipt text…");
     if (!receiptOcrWorker) {
       const { createWorker } = await import("https://esm.sh/tesseract.js@6");
@@ -294,7 +294,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     const useHandwritingResult = Boolean(handwritingText && /[\u0900-\u097F]/.test(handwritingText));
     const rawText = useHandwritingResult ? handwritingText : tesseractText;
     if (!rawText.trim()) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
-    setScanResult("receipt", rawText);
+    captureScanFieldSnapshot();
     const tesseractFields = inferReceiptFields(tesseractText);
     const handwritingFields = handwritingText ? inferReceiptFields(handwritingText) : {};
     const fields = {
@@ -494,6 +494,7 @@ function validate(values) {
   return valid;
 }
 function resetForm() {
+  scanFieldSnapshot = null;
   form.reset(); editingId=null; $("expense-id").value=""; $("expense-date").value=todayISO();
   $("form-title").textContent="Add an expense"; $("save-expense").textContent="Save expense"; $("cancel-edit").style.display="none"; clearErrors();
 }
