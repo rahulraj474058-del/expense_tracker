@@ -1192,3 +1192,62 @@ body[data-theme="purple"] #dashboard>.section-heading{background:radial-gradient
 body[data-theme="ocean"] #dashboard>.section-heading{background:radial-gradient(circle at 90% 10%,rgba(8,126,174,.13),transparent 35%),linear-gradient(120deg,#fff,#f2f9fc)}
 @media(max-width:760px){#dashboard>.section-heading{align-items:flex-start;gap:13px;padding:18px 16px;flex-direction:column}#dashboard>.section-heading:after{right:4%;bottom:-75px}#dashboard .stats-grid{gap:10px}#dashboard .stat-card{min-height:126px;padding:15px 13px;border-radius:14px}#dashboard .stat-card>strong{font-size:21px}#dashboard .dashboard-expense-panel,#dashboard .budget-panel,#dashboard .category-panel{padding:16px;border-radius:15px}#dashboard .receipt-scan-tools{padding:12px}#dashboard .scan-source-actions button{flex:1 1 42%;}}
 @media(prefers-reduced-motion:reduce){#dashboard .stat-card{transition:none}#dashboard .stat-card:hover{transform:none}}
+
+/* High-contrast receipt scan guidance across every appearance theme. */
+.scan-status{
+  display:block;
+  padding:10px 12px;
+  border:1px solid #cbd5e1;
+  border-left:4px solid #5144bd;
+  border-radius:9px;
+  background:#f1f5ff;
+  color:#26344d!important;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.6;
+  opacity:1;
+}
+.scan-status:empty{display:none}
+.scan-status.processing,.scan-status.error{
+  color:#9f1239!important;
+  background:#fff1f2;
+  border-color:#fecdd3;
+  border-left-color:#e11d48;
+}
+.scan-status.complete{
+  color:#166534!important;
+  background:#f0fdf4;
+  border-color:#bbf7d0;
+  border-left-color:#16a34a;
+}
+body[data-theme="purple"] .scan-status{
+  color:#3b1d70!important;
+  background:#f5f0ff;
+  border-color:#ddd0ff;
+  border-left-color:#7c3aed;
+}
+body[data-theme="ocean"] .scan-status{
+  color:#164e63!important;
+  background:#ecfeff;
+  border-color:#bae6fd;
+  border-left-color:#0284c7;
+}
+body[data-theme="dark"] .scan-status{
+  color:#e5edff!important;
+  background:#202d43;
+  border-color:#40516d;
+  border-left-color:#a99bff;
+}
+body[data-theme="dark"] .scan-status.processing,
+body[data-theme="dark"] .scan-status.error{
+  color:#fecdd3!important;
+  background:#3a2431;
+  border-color:#754052;
+  border-left-color:#fb7185;
+}
+body[data-theme="dark"] .scan-status.complete{
+  color:#bbf7d0!important;
+  background:#17382f;
+  border-color:#28634e;
+  border-left-color:#4ade80;
+}
