@@ -54,6 +54,15 @@ function setScanStatus(message, isError=false) {
   status.textContent = message;
   status.classList.toggle("error", isError);
 }
+function setScanResult(kind, text) {
+  const panel = $("scan-result-panel");
+  const heading = $("scan-result-heading");
+  const output = $("scan-result-text");
+  const value = String(text || "").trim();
+  panel.hidden = !value;
+  heading.textContent = kind === "qr" ? "QR scan result" : "Receipt text detected";
+  output.textContent = value;
+}
 function inferExpenseCategory(text) {
   const value = String(text || "").toLowerCase();
   if (/restaurant|cafe|food|hotel|bakery|meal|grocery|supermarket|dairy|sweet shop|pizza|burger|swiggy|zomato|domino|blinkit|zepto/i.test(value)) return "Food";
@@ -89,6 +98,7 @@ function parseQrExpense(raw) {
   return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note };
 }
 function applyQrExpense(raw) {
+  setScanResult("qr", raw);
   const fields = parseQrExpense(raw);
   $("expense-title").value = fields.title;
   if (fields.amount) $("expense-amount").value = fields.amount.toFixed(2);
@@ -214,6 +224,7 @@ function openReceiptPicker(useCamera) {
 $("camera-receipt-btn").addEventListener("click", () => openReceiptPicker(true));
 $("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false));
 function clearReceiptImage(message = "Selected receipt image removed. Choose Camera or Upload to add another image.") {
+  setScanResult("", "");
   $("receipt-image").value = "";
   $("receipt-file-name").textContent = "";
   $("receipt-file-row").hidden = true;
@@ -235,7 +246,8 @@ $("scan-receipt-btn").addEventListener("click", async () => {
   button.disabled = true;
   try {
     const file = await getSelectedScanImage();
-    setScanStatus("Reading receipt text… This may take a little while on a phone.");
+    setScanResult("", "");
+    setScanStatus("Reading receipt text…");
     if (!receiptOcrWorker) {
       const { createWorker } = await import("https://esm.sh/tesseract.js@6");
       receiptOcrWorker = await createWorker("eng+hin");
@@ -243,10 +255,10 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     const imageVariants = await prepareReceiptImageVariants(file);
     let bestResult = null;
     const attempts = [
-      { image: 0, mode: "4" }, { image: 0, mode: "6" },
-      { image: 0, mode: "11" }, { image: 1, mode: "6" },
-      { image: 1, mode: "11" }, { image: 2, mode: "6" },
-      { image: 2, mode: "11" }, { image: 3, mode: "6" }
+      { image: 0, mode: "6" },
+      { image: 0, mode: "11" },
+      { image: 1, mode: "6" },
+      { image: 2, mode: "6" }
     ];
     for (let index = 0; index < attempts.length; index++) {
       const config = attempts[index];
@@ -267,7 +279,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
       // Keep the remaining preprocessing/PSM attempts as fallbacks for difficult images.
       const usefulCharacters = (text.match(/[A-Za-z0-9\u0900-\u097F]/g) || []).length;
       const nonEmptyLines = text.split(/\r?\n/).filter(line => line.trim()).length;
-      if (confidence >= 82 && usefulCharacters >= 40 && (nonEmptyLines >= 2 || usefulCharacters >= 100)) {
+      if (confidence >= 76 && usefulCharacters >= 45 && (nonEmptyLines >= 2 || usefulCharacters >= 90)) {
         break;
       }
     }
@@ -282,6 +294,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     const useHandwritingResult = Boolean(handwritingText && /[\u0900-\u097F]/.test(handwritingText));
     const rawText = useHandwritingResult ? handwritingText : tesseractText;
     if (!rawText.trim()) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
+    setScanResult("receipt", rawText);
     const tesseractFields = inferReceiptFields(tesseractText);
     const handwritingFields = handwritingText ? inferReceiptFields(handwritingText) : {};
     const fields = {
