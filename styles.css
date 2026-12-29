@@ -1323,3 +1323,8 @@ body[data-theme="sunset"] .scan-status{background:#fff0eb;color:#783d4b!importan
 .settings-password-wrap .settings-password-toggle:hover{background:var(--paper);color:var(--purple)}
 .settings-password-toggle svg{display:block;width:19px;height:19px}
 .settings-password-toggle:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+
+
+/* Keep the manual-notes explanation on mobile and tablet only. */
+#expense-note-hint{display:none}
+@media(max-width:900px){#expense-note-hint{display:block}}
