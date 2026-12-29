@@ -124,6 +124,21 @@ function parseQrExpense(raw) {
   let merchant = params.get("pn") || params.get("name") || "";
   let amountText = params.get("am") || params.get("amount") || "";
   let note = params.get("tn") || params.get("note") || params.get("tr") || "";
+
+  // Also support compact key=value QR payloads, e.g.
+  // POCKETTRACK_RECEIPT|merchant=FreshMart|amount=550.00|currency=INR
+  const pipeFields = {};
+  value.split("|").slice(1).forEach(part => {
+    const separator = part.indexOf("=");
+    if (separator > 0) {
+      const key = part.slice(0, separator).trim().toLowerCase();
+      pipeFields[key] = part.slice(separator + 1).trim();
+    }
+  });
+  merchant = merchant || pipeFields.merchant || pipeFields.payee || "";
+  amountText = amountText || pipeFields.amount || pipeFields.am || "";
+  note = note || pipeFields.note || pipeFields.description || pipeFields.bill || "";
+
   if (value.startsWith("{")) {
     try {
       const data = JSON.parse(value);
@@ -133,9 +148,11 @@ function parseQrExpense(raw) {
     } catch {}
   }
   const amount = Number(String(amountText).replace(/[^0-9.]/g, ""));
-  const title = (merchant || note || "QR payment").trim().slice(0,60);
-  const category = inferExpenseCategory([merchant, note, params.get("pa") || "", value].join(" "));
-  return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note };
+  const cleanMerchant = String(merchant || "").trim();
+  const cleanNote = String(note || "").trim();
+  const title = (cleanMerchant || cleanNote || "Scanned QR").slice(0,60);
+  const category = inferExpenseCategory([cleanMerchant, cleanNote, params.get("pa") || "", value].join(" "));
+  return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, category, note: cleanNote };
 }
 function applyQrExpense(raw) {
   captureScanFieldSnapshot();
