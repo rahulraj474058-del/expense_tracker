@@ -473,10 +473,12 @@ $("start-qr-camera-btn").addEventListener("click", async () => {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const decoded = jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
       if (decoded?.data) {
-        // Preserve a still image from the live QR camera so Save expense can
-        // upload the scanned bill to the user's private Saved Bills folder.
-        canvas.toBlob(blob => {
-          if (!blob) return;
+        // Wait for the camera still image to be created before exposing the
+        // scanned expense fields, so Save expense cannot race the receipt capture.
+        qrCameraFrame = null;
+        try {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
+          if (!blob) throw new Error("Could not capture the QR bill image. Please scan again.");
           const file = new File([blob], "qr-camera-scan-" + Date.now() + ".jpg", {
             type: "image/jpeg", lastModified: Date.now()
           });
@@ -485,9 +487,13 @@ $("start-qr-camera-btn").addEventListener("click", async () => {
           $("receipt-file-name").textContent = "QR camera capture.jpg";
           showReceiptPreview(file);
           $("receipt-file-row").hidden = false;
-        }, "image/jpeg", 0.92);
-        stopQrCamera();
-        applyQrExpense(decoded.data);
+          stopQrCamera();
+          applyQrExpense(decoded.data);
+          setScanStatus("QR scanned and bill image attached. Save expense to store it in Saved Bills.", false, true);
+        } catch (error) {
+          stopQrCamera();
+          setScanStatus(error.message || "Could not capture the QR bill image. Please scan again.", true);
+        }
         return;
       }
       qrCameraFrame = requestAnimationFrame(scanFrame);
