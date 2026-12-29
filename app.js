@@ -864,6 +864,9 @@ document.addEventListener("click",event=>{
 function initials(name){
   return (name||"PT").trim().split(/\\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||"").join("")||"PT";
 }
+let profileCroppedFile=null;
+let profileCropper=null;
+let profileCropImageUrl=null;
 async function refreshProfileAvatar(user){
   const name=user?.user_metadata?.full_name||user?.user_metadata?.name||"Account";
   $("topbar-user-name").textContent=name;
@@ -880,8 +883,52 @@ async function refreshProfileAvatar(user){
   $("profile-photo-preview").innerHTML="";
   const previewImage=document.createElement("img");previewImage.src=url;previewImage.alt="Profile photo preview";$("profile-photo-preview").append(previewImage);
 }
-$("upload-profile-photo").addEventListener("click",async()=>{
+async function openProfileCropper(){
   const file=$("profile-photo-input").files?.[0];
+  const status=$("profile-photo-status");
+  if(!file){status.textContent="Choose a photo before cropping.";status.className="profile-photo-status error";return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Choose a JPG, PNG or WebP image.";status.className="profile-photo-status error";return;}
+  try{
+    const {default:Cropper}=await import("https://esm.sh/cropperjs@1.6.2");
+    if(profileCropper){profileCropper.destroy();profileCropper=null;}
+    if(profileCropImageUrl)URL.revokeObjectURL(profileCropImageUrl);
+    profileCropImageUrl=URL.createObjectURL(file);
+    const image=$("profile-crop-image");
+    image.src=profileCropImageUrl;
+    $("profile-crop-modal").hidden=false;
+    profileCropper=new Cropper(image,{aspectRatio:1,viewMode:1,dragMode:"move",autoCropArea:.88,responsive:true,background:false,movable:true,zoomable:true,zoomOnWheel:true,rotatable:true,scalable:false,guides:true,center:true,highlight:true,checkOrientation:true});
+  }catch(error){status.textContent="Crop tool could not load. Check your internet connection and try again.";status.className="profile-photo-status error";}
+}
+function closeProfileCropper(){
+  if(profileCropper){profileCropper.destroy();profileCropper=null;}
+  if(profileCropImageUrl){URL.revokeObjectURL(profileCropImageUrl);profileCropImageUrl=null;}
+  $("profile-crop-modal").hidden=true;
+}
+$("crop-profile-photo-btn").addEventListener("click",openProfileCropper);
+$("cancel-profile-crop-btn").addEventListener("click",closeProfileCropper);
+$("cancel-profile-crop-btn-bottom").addEventListener("click",closeProfileCropper);
+$("apply-profile-crop-btn").addEventListener("click",()=>{
+  if(!profileCropper)return;
+  const canvas=profileCropper.getCroppedCanvas({width:512,height:512,fillColor:"#fff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+  if(!canvas){$("profile-photo-status").textContent="Could not crop this photo. Please try again.";return;}
+  canvas.toBlob(blob=>{
+    if(!blob){$("profile-photo-status").textContent="Could not create the cropped photo.";return;}
+    profileCroppedFile=new File([blob],"profile-photo-cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+    const preview=$("profile-photo-preview");
+    preview.innerHTML="";
+    const img=document.createElement("img");img.src=URL.createObjectURL(profileCroppedFile);img.alt="Cropped profile photo preview";preview.append(img);
+    $("profile-photo-status").className="profile-photo-status";
+    $("profile-photo-status").textContent="Crop ready. Upload photo to save it.";
+    closeProfileCropper();
+  },"image/jpeg",.92);
+});
+$("profile-photo-input").addEventListener("change",()=>{
+  profileCroppedFile=null;
+  const file=$("profile-photo-input").files?.[0];
+  if(file){$("profile-photo-status").className="profile-photo-status";$("profile-photo-status").textContent="Photo selected. Crop it to adjust the framing, then upload.";}
+});
+$("upload-profile-photo").addEventListener("click",async()=>{
+  const file=profileCroppedFile||$("profile-photo-input").files?.[0];
   const status=$("profile-photo-status");
   status.className="profile-photo-status";
   if(!currentUser){status.textContent="Please sign in again to upload a photo.";status.classList.add("error");return;}
