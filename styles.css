@@ -1018,11 +1018,11 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
 .saved-receipt-copy strong{color:#17233d!important;font-size:13px;font-weight:800}
 .saved-receipt-copy small{color:#4b5872!important;font-size:11px;font-weight:600}
 .saved-receipt-copy small b{color:#14213d;font-size:12px;font-weight:900}
-.saved-receipt-actions{display:flex;align-items:center;gap:7px;flex:none}
-.saved-receipt-actions button{min-height:35px;padding:8px 12px;border-radius:9px;font:800 11px "DM Sans",sans-serif;cursor:pointer}
-.saved-receipt-view{border:1px solid #315ee8;background:#315ee8;color:#fff}
+.saved-receipt-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;flex:none;width:132px;margin-left:8px}
+.saved-receipt-actions button{display:flex;align-items:center;justify-content:center;width:100%;min-height:33px;padding:7px 10px;border-radius:9px;font:800 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.saved-receipt-view{align-self:flex-start;width:calc(100% - 10px);border:1px solid #315ee8;background:#315ee8;color:#fff}
 .saved-receipt-view:hover{background:#244bc4}
-.saved-receipt-delete{border:1px solid #e4a5a5;background:#fff0f0;color:#a52c38}
+.saved-receipt-delete{align-self:flex-end;width:calc(100% - 10px);border:1px solid #e4a5a5;background:#fff0f0;color:#a52c38;box-shadow:inset 0 0 0 1px rgba(165,44,56,.04)}
 .saved-receipt-delete:hover{background:#ffe1e1}
 .saved-receipt-actions button:disabled{opacity:.55;cursor:wait}
 .scan-source-actions button{min-height:42px;border:1px solid #315ee8!important;border-radius:10px!important;background:linear-gradient(135deg,#315ee8,#6546d8)!important;color:#fff!important;font-weight:800!important;box-shadow:0 5px 14px rgba(49,94,232,.2)}
@@ -1041,7 +1041,7 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
 .saved-bill-modal-actions button{min-width:100px;min-height:39px;padding:9px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#f4f6fa;color:#26344d;font:800 12px "DM Sans",sans-serif;cursor:pointer}
 .saved-bill-modal-actions #saved-bill-delete-ok{border-color:#d94848;background:#d94848;color:#fff}
 .saved-bill-modal-actions #saved-bill-delete-ok:hover{background:#bd3030}
-@media(max-width:520px){.saved-receipt-item{align-items:center}.saved-receipt-actions{width:100%;margin-left:47px}.saved-receipt-actions button{flex:1}.saved-receipt-copy{max-width:calc(100% - 48px)}}
+@media(max-width:520px){.saved-receipt-item{align-items:center;flex-wrap:wrap}.saved-receipt-actions{width:calc(100% - 47px);margin:4px 0 0 47px;flex-direction:row;justify-content:space-between;gap:10px}.saved-receipt-actions .saved-receipt-view{width:58%;align-self:center}.saved-receipt-actions .saved-receipt-delete{width:34%;align-self:center}.saved-receipt-copy{max-width:calc(100% - 48px)}}
 body[data-theme="dark"] .saved-receipt-item{background:#202b40;border-color:#3b4963}
 body[data-theme="dark"] .saved-receipt-copy strong,body[data-theme="dark"] .saved-receipt-copy small,body[data-theme="dark"] .saved-receipt-copy small b{color:#f0f4ff!important}
 body[data-theme="dark"] .saved-receipt-icon{background:#303d70;color:#dce5ff}
