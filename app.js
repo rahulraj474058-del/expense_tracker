@@ -959,6 +959,7 @@ function setSettingsStatus(message, kind="success") {
 }
 $("profile-form").addEventListener("submit",async event=>{
   event.preventDefault();
+  const saveButton=$("profile-form").querySelector('button[type="submit"]');
   const fullName=$("profile-name").value.trim();
   const dateOfBirth=$("profile-dob").value;
   const country=$("profile-country").value.trim();
@@ -970,18 +971,39 @@ $("profile-form").addEventListener("submit",async event=>{
   }
   const phoneNumber=rawPhone&&profilePhoneIntl?profilePhoneIntl.getNumber():rawPhone;
   if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
-  const {error}=await supabase.auth.updateUser({data:{
-    full_name:fullName,
-    date_of_birth:dateOfBirth,
-    country,
-    state,
-    pin_code:pinCode,
-    phone_number:phoneNumber
-  }});
-  if(error){setSettingsStatus(error.message,"error");return;}
-  const {data:userData}=await supabase.auth.getUser();
-  await refreshProfileAvatar(userData.user);
-  setSettingsStatus("Your profile has been updated.");
+  saveButton.disabled=true;
+  const originalLabel=saveButton.textContent;
+  saveButton.textContent="Saving profile…";
+  setSettingsStatus("Saving your profile…");
+  try{
+    const {data,error}=await supabase.auth.updateUser({data:{
+      full_name:fullName,
+      date_of_birth:dateOfBirth,
+      country,
+      state,
+      pin_code:pinCode,
+      phone_number:phoneNumber
+    }});
+    if(error)throw error;
+    const savedUser=data?.user;
+    if(!savedUser)throw new Error("Profile save could not be verified. Please sign in again and retry.");
+    const saved=savedUser.user_metadata||{};
+    $("profile-name").value=saved.full_name||fullName;
+    $("profile-dob").value=saved.date_of_birth||dateOfBirth;
+    $("profile-country").value=saved.country||country;
+    $("profile-state").value=saved.state||state;
+    $("profile-pin-code").value=saved.pin_code||pinCode;
+    if(profilePhoneIntl)profilePhoneIntl.setNumber(saved.phone_number||phoneNumber);
+    else $("profile-phone").value=saved.phone_number||phoneNumber;
+    currentUser=savedUser;
+    await refreshProfileAvatar(savedUser);
+    setSettingsStatus("Your profile has been saved to your account.");
+  }catch(error){
+    setSettingsStatus(error?.message||"Profile could not be saved. Please try again.","error");
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent=originalLabel;
+  }
 });
 $("password-form").addEventListener("submit",async event=>{
   event.preventDefault();
