@@ -23,7 +23,7 @@ export function saveExpenses(expenses, userId = "guest") {
 }
 export async function loadCloudExpenses(supabase, userId) {
   const { data, error } = await supabase.from("expenses")
-    .select("id,title,amount,date,category,note,created_at")
+    .select("id,title,amount,date,category,note,receipt_path,created_at")
     .eq("user_id", userId)
     .order("date", { ascending: false });
   if (error) throw error;
@@ -34,6 +34,7 @@ export async function loadCloudExpenses(supabase, userId) {
     date: row.date,
     category: row.category,
     note: row.note || "",
+    receiptPath: row.receipt_path || "",
     createdAt: row.created_at ? Date.parse(row.created_at) : Date.now()
   }));
 }
@@ -50,6 +51,7 @@ export async function syncCloudExpenses(supabase, expenses, userId) {
     date: item.date,
     category: item.category,
     note: item.note || "",
+    receipt_path: item.receiptPath || null,
     created_at: new Date(item.createdAt || Date.now()).toISOString()
   }));
   const keepIds = new Set(rows.map(row => row.id));
