@@ -166,6 +166,7 @@ function inferReceiptFields(text) {
       return line.length >= 2 && line.length <= 60 &&
         /[a-zअ-ह]{2,}/i.test(line) &&
         !genericNames.has(key) &&
+        !/\b(?:better|choice|life|welcome|thank|visit|customer|copy)\b/i.test(line) &&
         !/^(?:phone|mobile|invoice\s*#?|receipt\s*#?|www\.|https?:)/i.test(line) &&
         !/\b(?:total|amount|payable|gst|tax|cash|change|balance|date|time)\b/i.test(line) &&
         !/^\d/.test(line);
@@ -196,6 +197,25 @@ function inferReceiptFields(text) {
         amount = amountNear(i);
         if (amount !== null) break;
       }
+    }
+  }
+  // Reconcile a suspicious OCR total against receipt arithmetic.
+  const labeledValue = labels => {
+    for (let i = 0; i < lines.length; i++) {
+      if (labels.test(lines[i])) {
+        const value = amountNear(i);
+        if (value !== null) return value;
+      }
+    }
+    return null;
+  };
+  const subtotalValue = labeledValue(/\bsub\s*total\b/i);
+  const discountValue = labeledValue(/\bdiscount\b/i);
+  const taxValue = labeledValue(/\b(?:tax|cgst|sgst|igst)\b/i);
+  if (subtotalValue !== null && discountValue !== null) {
+    const calculated = subtotalValue - discountValue + (taxValue || 0);
+    if (calculated > 0 && (amount === null || Math.abs(amount - calculated) > Math.max(1, calculated * 0.08))) {
+      amount = Math.round(calculated * 100) / 100;
     }
   }
   if (amount === null) {
