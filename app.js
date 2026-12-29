@@ -59,11 +59,11 @@ function restoreScanFieldSnapshot() {
   for (const id of scanFieldIds) $(id).value = scanFieldSnapshot[id] ?? "";
   scanFieldSnapshot = null;
 }
-function setScanStatus(message, isError=false, isComplete=false) {
+function setScanStatus(message, isError=false, isComplete=false, isProcessing=false) {
   const status = $("scan-status");
   status.textContent = message;
   status.classList.toggle("error", isError);
-  status.classList.toggle("processing", !isError && !isComplete);
+  status.classList.toggle("processing", !isError && isProcessing);
   status.classList.toggle("complete", !isError && isComplete);
 }
 function inferExpenseCategory(text) {
@@ -249,7 +249,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
   button.disabled = true;
   try {
     const file = await getSelectedScanImage();
-    setScanStatus("Reading receipt text…");
+    setScanStatus("Reading receipt text…", false, false, true);
     if (!receiptOcrWorker) {
       const { createWorker } = await import("https://esm.sh/tesseract.js@6");
       receiptOcrWorker = await createWorker("eng+hin");
@@ -264,7 +264,7 @@ $("scan-receipt-btn").addEventListener("click", async () => {
     ];
     for (let index = 0; index < attempts.length; index++) {
       const config = attempts[index];
-      setScanStatus("Reading receipt text… attempt " + (index + 1) + " of " + attempts.length + ".");
+      setScanStatus("Reading receipt text… attempt " + (index + 1) + " of " + attempts.length + ".", false, false, true);
       await receiptOcrWorker.setParameters({
         tessedit_pageseg_mode: config.mode,
         preserve_interword_spaces: "1"
