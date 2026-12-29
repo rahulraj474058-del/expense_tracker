@@ -1328,3 +1328,29 @@ body[data-theme="sunset"] .scan-status{background:#fff0eb;color:#783d4b!importan
 /* Keep the manual-notes explanation on mobile and tablet only. */
 #expense-note-hint{display:none}
 @media(max-width:900px){#expense-note-hint{display:block}}
+
+
+/* Red, high-contrast actions for receipt and QR image scanning. */
+.scan-actions #scan-receipt-btn,
+.scan-actions #scan-qr-btn{
+  border:1px solid #b91c1c!important;
+  background:linear-gradient(135deg,#ef4444,#b91c1c)!important;
+  color:#fff!important;
+  font-weight:800!important;
+  text-shadow:0 1px 1px rgba(80,0,0,.22);
+  box-shadow:0 5px 14px rgba(185,28,28,.24);
+}
+.scan-actions #scan-receipt-btn:hover,
+.scan-actions #scan-qr-btn:hover{
+  background:linear-gradient(135deg,#f05252,#991b1b)!important;
+  filter:brightness(1.04);
+  transform:translateY(-1px);
+}
+body[data-theme="dark"] .scan-actions #scan-receipt-btn,
+body[data-theme="dark"] .scan-actions #scan-qr-btn,
+body[data-theme="purple"] .scan-actions #scan-receipt-btn,
+body[data-theme="purple"] .scan-actions #scan-qr-btn,
+body[data-theme="ocean"] .scan-actions #scan-receipt-btn,
+body[data-theme="ocean"] .scan-actions #scan-qr-btn{
+  color:#fff!important;
+}
