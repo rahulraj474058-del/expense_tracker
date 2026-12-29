@@ -51,6 +51,39 @@ if (HANDWRITING_OCR_ENDPOINT && $('handwriting-ocr-optin-row')) {
 }
 const scanFieldIds = ["expense-title", "expense-amount", "expense-date", "expense-category", "expense-note"];
 let scanFieldSnapshot = null;
+let receiptPreviewUrl = null;
+function showReceiptPreview(file) {
+  const image = $("receipt-preview");
+  if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewUrl = URL.createObjectURL(file);
+  image.src = receiptPreviewUrl;
+  image.hidden = false;
+}
+function clearReceiptPreview() {
+  if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewUrl = null;
+  const image = $("receipt-preview");
+  image.removeAttribute("src");
+  image.hidden = true;
+}
+async function uploadExpenseReceipt(item, file) {
+  if (!currentUser) throw new Error("Sign in to save the original bill securely with this expense.");
+  const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${currentUser.id}/${item.id}/${Date.now()}.${extension}`;
+  const { error } = await supabase.storage.from("receipt-images").upload(path, file, {
+    contentType: file.type || "image/jpeg", upsert: false
+  });
+  if (error) throw error;
+  item.receiptPath = path;
+}
+async function openSavedReceipt(path) {
+  if (!currentUser || !path || !path.startsWith(currentUser.id + "/")) {
+    showToast("This saved bill is not available for the signed-in account.", true); return;
+  }
+  const { data, error } = await supabase.storage.from("receipt-images").createSignedUrl(path, 60);
+  if (error || !data?.signedUrl) { showToast("Could not open the saved bill: " + (error?.message || "Please try again."), true); return; }
+  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+}
 function captureScanFieldSnapshot() {
   scanFieldSnapshot = Object.fromEntries(scanFieldIds.map(id => [id, $(id).value]));
 }
@@ -230,6 +263,7 @@ function clearReceiptImage(message = "Selected receipt image removed. Choose Cam
   restoreScanFieldSnapshot();
   $("receipt-image").value = "";
   $("receipt-file-name").textContent = "";
+  clearReceiptPreview();
   $("receipt-file-row").hidden = true;
   setScanStatus(message);
 }
@@ -237,6 +271,7 @@ $("receipt-image").addEventListener("change", () => {
   const file = $("receipt-image").files?.[0];
   if (file) {
     $("receipt-file-name").textContent = file.name;
+    showReceiptPreview(file);
     $("receipt-file-row").hidden = false;
     setScanStatus(file.name + " selected. Choose Read receipt (OCR) or Read QR image.");
   } else {
@@ -484,7 +519,17 @@ function renderBudget() {
   $("budget-progress").classList.toggle("over-budget", limit > 0 && spent > limit);
   $("budget-caption").textContent = limit ? (spent > limit ? "You have crossed your monthly budget." : progress.toFixed(0) + "% of your monthly budget used.") : "Add a monthly limit to track your spending.";
 }
-function render() { renderDashboard(); renderExpenses(); renderBudget(); }
+function render() { renderDashboard(); renderExpenses(); renderSavedReceipts(); renderBudget(); }
+function renderSavedReceipts() {
+  const list = $("saved-receipts-list");
+  const saved = [...expenses].filter(item => item.receiptPath).sort((a,b) => b.date.localeCompare(a.date));
+  $("saved-receipts-count").textContent = `${saved.length} saved bill${saved.length === 1 ? "" : "s"}`;
+  if (!saved.length) {
+    list.innerHTML = '<div class="empty-state compact"><strong>No saved bills yet</strong><p>Take or upload a bill photo, then save its expense to keep the original here.</p></div>';
+    return;
+  }
+  list.innerHTML = saved.map(item => `<div class="saved-receipt-item"><span class="saved-receipt-icon" aria-hidden="true">▤</span><span class="saved-receipt-copy"><strong>${safeText(item.title)}</strong><small>${dateLabel(item.date)} · ${formatMoney(item.amount)}</small></span><button class="secondary-button" type="button" data-receipt-path="${encodeURIComponent(item.receiptPath)}">View original</button></div>`).join("");
+}
 function clearErrors() { ["title","amount","date","category"].forEach(key=>$(key+"-error").textContent=""); }
 function validate(values) {
   clearErrors(); let valid=true;
@@ -498,6 +543,7 @@ function validate(values) {
 function resetForm() {
   scanFieldSnapshot = null;
   form.reset(); editingId=null; $("expense-id").value=""; $("expense-date").value=todayISO();
+  $("receipt-image").value = ""; $("receipt-file-name").textContent = ""; $("receipt-file-row").hidden = true; clearReceiptPreview();
   $("form-title").textContent="Add an expense"; $("save-expense").textContent="Save expense"; $("cancel-edit").style.display="none"; clearErrors();
 }
 function startEdit(id) {
@@ -529,15 +575,26 @@ form.addEventListener("submit",async event=>{
   event.preventDefault();
   const values={title:$("expense-title").value.trim(),amount:Number($("expense-amount").value),date:$("expense-date").value,category:$("expense-category").value,note:$("expense-note").value.trim()};
   if(!validate(values)){showToast("Please fix the highlighted fields.",true);return;}
+  const selectedReceipt = $("receipt-image").files?.[0] || null;
+  if (selectedReceipt && !currentUser) { showToast("Sign in before saving an original bill to your private Saved Bills folder.", true); return; }
   if(editingId){
     const index=expenses.findIndex(item=>item.id===editingId);
     if(index<0)return;
     expenses[index]={...expenses[index],...values};
-    const updated=expenses[index]; persist(); render(); resetForm(); await syncUpdate(updated);
+    const updated=expenses[index];
+    try { if (selectedReceipt) await uploadExpenseReceipt(updated, selectedReceipt); }
+    catch (error) { showToast("Could not save the original bill. Expense was not updated: " + error.message, true); return; }
+    persist(); render(); resetForm(); await syncUpdate(updated);
   } else {
     const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...values,createdAt:Date.now()};
+    try { if (selectedReceipt) await uploadExpenseReceipt(item, selectedReceipt); }
+    catch (error) { showToast("Could not save the original bill. Expense was not saved: " + error.message, true); return; }
     expenses.push(item); persist(); render(); resetForm(); showToast("Expense added."); await syncCreate(item);
   }
+});
+$("saved-receipts-list").addEventListener("click", event => {
+  const button = event.target.closest("button[data-receipt-path]");
+  if (button) openSavedReceipt(decodeURIComponent(button.dataset.receiptPath));
 });
 $("expense-rows").addEventListener("click",async event=>{
   const button=event.target.closest("button[data-action]"); if(!button)return;
