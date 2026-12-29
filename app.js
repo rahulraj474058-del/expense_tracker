@@ -957,52 +957,49 @@ $("upload-profile-photo").addEventListener("click",async()=>{
 function setSettingsStatus(message, kind="success") {
   const node=$("settings-status");node.textContent=message;node.className="settings-status "+kind;
 }
+function setProfileSaveStatus(message,kind="success"){
+  const node=$("profile-save-status");
+  if(node){node.textContent=message;node.className="settings-status "+kind;}
+  setSettingsStatus(message,kind);
+}
 $("profile-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const saveButton=$("profile-form").querySelector('button[type="submit"]');
+  const form=$("profile-form");
+  const saveButton=form.querySelector('button[type="submit"]');
   const fullName=$("profile-name").value.trim();
   const dateOfBirth=$("profile-dob").value;
   const country=$("profile-country").value.trim();
   const state=$("profile-state").value.trim();
   const pinCode=$("profile-pin-code").value.trim();
   const rawPhone=$("profile-phone").value.trim();
-  if(rawPhone&&profilePhoneIntl&&!profilePhoneIntl.isValidNumber()){
-    setSettingsStatus("Please enter a valid phone number for the selected country code.","error");return;
+  setProfileSaveStatus("Saving profile…","success");
+  if(rawPhone&&profilePhoneIntl&&window.intlTelInputUtils&&!profilePhoneIntl.isValidNumber()){
+    setProfileSaveStatus("Please enter a valid phone number for the selected country code.","error");return;
   }
   const phoneNumber=rawPhone&&profilePhoneIntl?profilePhoneIntl.getNumber():rawPhone;
-  if(fullName.length<2){setSettingsStatus("Please enter at least 2 characters for your name.","error");return;}
-  saveButton.disabled=true;
+  if(fullName.length<2){setProfileSaveStatus("Please enter at least 2 characters for your name.","error");return;}
   const originalLabel=saveButton.textContent;
-  saveButton.textContent="Saving profile…";
-  setSettingsStatus("Saving your profile…");
+  saveButton.disabled=true;saveButton.textContent="Saving…";
   try{
     const {data,error}=await supabase.auth.updateUser({data:{
-      full_name:fullName,
-      date_of_birth:dateOfBirth,
-      country,
-      state,
-      pin_code:pinCode,
-      phone_number:phoneNumber
+      full_name:fullName,date_of_birth:dateOfBirth,country,state,pin_code:pinCode,phone_number:phoneNumber
     }});
     if(error)throw error;
     const savedUser=data?.user;
-    if(!savedUser)throw new Error("Profile save could not be verified. Please sign in again and retry.");
+    if(!savedUser)throw new Error("No saved account data was returned. Please sign in again and retry.");
     const saved=savedUser.user_metadata||{};
-    $("profile-name").value=saved.full_name||fullName;
-    $("profile-dob").value=saved.date_of_birth||dateOfBirth;
-    $("profile-country").value=saved.country||country;
-    $("profile-state").value=saved.state||state;
-    $("profile-pin-code").value=saved.pin_code||pinCode;
-    if(profilePhoneIntl)profilePhoneIntl.setNumber(saved.phone_number||phoneNumber);
-    else $("profile-phone").value=saved.phone_number||phoneNumber;
+    const expected={full_name:fullName,date_of_birth:dateOfBirth,country,state,pin_code:pinCode,phone_number:phoneNumber};
+    for(const [key,value] of Object.entries(expected)){
+      if((saved[key]||"")!==value)throw new Error("The server did not confirm saving "+key.replaceAll("_"," ")+". Please try again.");
+    }
     currentUser=savedUser;
+    if(profilePhoneIntl)profilePhoneIntl.setNumber(saved.phone_number||"");
     await refreshProfileAvatar(savedUser);
-    setSettingsStatus("Your profile has been saved to your account.");
+    setProfileSaveStatus("Profile saved successfully. Refresh to verify.","success");
   }catch(error){
-    setSettingsStatus(error?.message||"Profile could not be saved. Please try again.","error");
+    setProfileSaveStatus(error?.message||"Profile could not be saved. Please try again.","error");
   }finally{
-    saveButton.disabled=false;
-    saveButton.textContent=originalLabel;
+    saveButton.disabled=false;saveButton.textContent=originalLabel;
   }
 });
 $("password-form").addEventListener("submit",async event=>{
