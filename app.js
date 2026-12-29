@@ -265,8 +265,8 @@ $("scan-receipt-btn").addEventListener("click", async () => {
 
       // Stop early when the first result is already strong and contains enough receipt text.
       // Keep the remaining preprocessing/PSM attempts as fallbacks for difficult images.
-      const usefulCharacters = (text.match(/[A-Za-z0-9\\u0900-\\u097F]/g) || []).length;
-      const nonEmptyLines = text.split(/\\r?\\n/).filter(line => line.trim()).length;
+      const usefulCharacters = (text.match(/[A-Za-z0-9\u0900-\u097F]/g) || []).length;
+      const nonEmptyLines = text.split(/\r?\n/).filter(line => line.trim()).length;
       if (confidence >= 82 && usefulCharacters >= 40 && (nonEmptyLines >= 2 || usefulCharacters >= 100)) {
         break;
       }
