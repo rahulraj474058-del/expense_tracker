@@ -243,6 +243,14 @@
         </article>
       </section>
 
+      <div class="saved-bill-modal" id="saved-bill-delete-modal" hidden>
+        <section class="saved-bill-modal-card" role="dialog" aria-modal="true" aria-labelledby="saved-bill-delete-title" aria-describedby="saved-bill-delete-description">
+          <div class="saved-bill-modal-icon" aria-hidden="true">!</div>
+          <h3 id="saved-bill-delete-title">Delete saved bill?</h3>
+          <p id="saved-bill-delete-description">This removes the original bill photo from Saved Bills. Your expense and amount will remain in Transactions.</p>
+          <div class="saved-bill-modal-actions"><button type="button" id="saved-bill-delete-cancel">Cancel</button><button type="button" id="saved-bill-delete-ok">OK</button></div>
+        </section>
+      </div>
       <section id="settings" class="settings-section" hidden>
         <div class="section-heading"><div><h2>Account settings</h2><p>Manage your profile and account security.</p></div></div>
         <div class="settings-grid">
