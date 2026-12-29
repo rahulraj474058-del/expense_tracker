@@ -504,7 +504,7 @@ $("start-qr-camera-btn").addEventListener("click", async () => {
     setScanStatus("Camera is ready. Hold the QR code inside the camera view.");
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
-    const scanFrame = () => {
+    const scanFrame = async () => {
       if (!qrCameraStream || video.readyState < 2) { qrCameraFrame = requestAnimationFrame(scanFrame); return; }
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
