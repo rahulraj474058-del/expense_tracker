@@ -61,9 +61,8 @@ export function initAuth({ onLogin, onLogout }) {
       const input = document.getElementById(button.dataset.passwordToggle);
       const reveal = input.type === "password";
       input.type = reveal ? "text" : "password";
-      button.textContent = reveal ? "Hide" : "Show";
       button.setAttribute("aria-pressed", String(reveal));
-      button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+      button.setAttribute("aria-label", `${reveal ? "Hide" : "Show"} ${button.dataset.passwordToggle.replaceAll("-", " ")} password`);
     });
   });
 
