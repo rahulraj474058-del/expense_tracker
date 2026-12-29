@@ -198,7 +198,7 @@
               <div class="form-row"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="0.00" required><div class="field-error" id="amount-error"></div></div>
                 <div><label for="expense-date">Date</label><input id="expense-date" name="date" type="date" required><div class="field-error" id="date-error"></div></div></div>
               <label for="expense-category">Category</label><select id="expense-category" name="category" required><option value="">Choose a category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select><div class="field-error" id="category-error"></div>
-              <label for="expense-note">Note <span class="optional">(optional)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Add a little detail…"></textarea>
+              <label for="expense-note">Your note <span class="optional">(optional · manual entry)</span></label><textarea id="expense-note" name="note" rows="2" maxlength="140" placeholder="Type your own note or extra details here…"></textarea><p class="form-hint">This field is only for your notes. Receipt and QR scans will not fill or change it.</p>
               <div class="form-actions"><button class="primary-button full-button" type="submit" id="save-expense">Save expense</button><button class="cancel-button" id="cancel-edit" type="button">Cancel</button></div>
               <p class="form-hint">Your expenses sync to your PocketTrack account when you are signed in.</p>
             </form>
