@@ -153,29 +153,43 @@ function normalizeReceiptDigits(value) {
 function inferReceiptFields(text) {
   const normalized = normalizeReceiptDigits(text).replace(/\r/g, "");
   const lines = normalized.split("\n").map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean);
-  const labelOnly = /^(?:tax invoice|invoice|receipt|cash memo|bill(?:\s*no|\s*number)?|gstin|date|time|amount|expense|description|qty|quantity|rate|subtotal|sub total|discount|cgst|sgst|igst|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)$/i;
-  const title = lines.find(line =>
-    line.length >= 2 && line.length <= 60 &&
-    /[a-zअ-ह]{2,}/i.test(line) &&
-    !labelOnly.test(line) &&
-    !/^(?:phone|mobile|invoice\s*#?|receipt\s*#?|www\.|https?:)/i.test(line) &&
-    !/\b(?:total|amount|payable|gst|tax|cash|change|balance)\b/i.test(line)
-  ) || "";
-  const amountPattern = /(?:₹|rs\.?|inr|रु\.?)\s*([\d,]+(?:\.\d{1,2})?)/i;
-  const totalPattern = /(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)\s*[:\-]?\s*(?:₹|rs\.?|inr|रु\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i;
-  let totalMatch = normalized.match(totalPattern);
-  if (!totalMatch) {
-    for (let i = 0; i < lines.length; i++) {
-      if (/(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)/i.test(lines[i])) {
-        const nearby = (lines[i] + " " + (lines[i + 1] || "")).match(/(?:₹|rs\.?|inr|रु\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i);
-        if (nearby) { totalMatch = nearby; break; }
-      }
+  const generic = /^(?:expense|invoice|tax invoice|receipt|cash memo|bill|bill no\.?|bill number|gstin|date|time|amount|description|qty|quantity|rate|subtotal|sub total|discount|cgst|sgst|igst|grand total|total|amount payable|net amount|दिनांक|बिल संख्या|रसीद|कुल राशि|कुल योग)$/i;
+  const title = lines.find(line => {
+    const cleaned = line.replace(/^[^a-zअ-ह0-9]+|[^a-zअ-ह0-9&).'-]+$/gi, "").trim();
+    return cleaned.length >= 2 && cleaned.length <= 60 &&
+      /[a-zअ-ह]{2,}/i.test(cleaned) &&
+      !generic.test(cleaned) &&
+      !/^(?:phone|mobile|invoice\s*#?|receipt\s*#?|www\.|https?:)/i.test(cleaned) &&
+      !/\b(?:total|amount|payable|gst|tax|cash|change|balance|date|time)\b/i.test(cleaned) &&
+      !/^\d/.test(cleaned);
+  }) || "";
+  const numberPattern = /(?:₹|rs\.?|inr|रु\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
+  const totalLabel = /(?:grand\s*total|total\s*amount|amount\s*payable|net\s*amount|bill\s*total|total|कुल\s*(?:राशि|योग)|देय\s*राशि)/i;
+  let amount = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (!totalLabel.test(lines[i])) continue;
+    const sameLine = lines[i].match(numberPattern);
+    const nextLine = (lines[i + 1] || "").match(numberPattern);
+    const candidate = sameLine || nextLine;
+    if (candidate) {
+      const value = Number(candidate[1].replace(/,/g, ""));
+      if (Number.isFinite(value) && value > 0 && value < 100000000) { amount = value; break; }
     }
   }
-  const moneyMatches = [...normalized.matchAll(/(?:₹|rs\.?|inr|रु\.?)\s*([\d,]+(?:\.\d{1,2})?)/gi)]
-    .map(match => Number(match[1].replace(/,/g, "")))
-    .filter(value => Number.isFinite(value) && value > 0 && value < 100000000);
-  const amount = totalMatch ? Number(totalMatch[1].replace(/,/g, "")) : (moneyMatches.length ? Math.max(...moneyMatches) : null);
+  if (amount === null) {
+    const currencyMatches = [...normalized.matchAll(/(?:₹|rs\.?|inr|रु\.?)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi)]
+      .map(match => Number(match[1].replace(/,/g, "")))
+      .filter(value => Number.isFinite(value) && value > 0 && value < 100000000);
+    if (currencyMatches.length) amount = Math.max(...currencyMatches);
+  }
+  if (amount === null) {
+    const numericCandidates = lines
+      .filter(line => totalLabel.test(line) || /(?:payable|देय)/i.test(line))
+      .flatMap(line => [...line.matchAll(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g)])
+      .map(match => Number(match[0].replace(/,/g, "")))
+      .filter(value => Number.isFinite(value) && value > 0 && value < 100000000);
+    if (numericCandidates.length) amount = numericCandidates[0];
+  }
   const dateMatch = normalized.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/);
   let date = "";
   if (dateMatch) {
@@ -187,7 +201,7 @@ function inferReceiptFields(text) {
     }
   }
   const category = inferExpenseCategory(normalized);
-  return { title, amount: Number.isFinite(amount) && amount > 0 ? amount : null, date, category };
+  return { title, amount, date, category };
 }
 async function prepareReceiptImageVariants(file) {
   // Keep OCR preprocessing lightweight: one correctly-sized canvas instead of
