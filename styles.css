@@ -995,3 +995,19 @@ body[data-theme="dark"] .app-shell .sidebar .brand-copy small{color:#aab5ca}
   margin-top: 2px;
   accent-color: var(--primary, #2563eb);
 }
+
+
+/* Original receipt preview and private Saved Bills vault. */
+.receipt-preview-wrap{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.receipt-preview{display:block;width:64px;height:64px;flex:0 0 64px;object-fit:contain;object-position:center;border:1px solid #cbd3e1;border-radius:9px;background:#e7ebf2;padding:3px}
+.receipt-preview[hidden]{display:none!important}
+.saved-receipts-panel{margin-top:16px}
+.saved-receipts-count{flex:none;color:var(--muted,#718096);font-size:11px;font-weight:700}
+.saved-receipts-list{display:grid;gap:8px}
+.saved-receipt-item{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface,#f8f9fc)}
+.saved-receipt-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;background:#e9edff;color:#4d55bd;font-size:20px}
+.saved-receipt-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.saved-receipt-copy strong{overflow-wrap:anywhere;color:var(--text);font-size:12px}
+.saved-receipt-copy small{color:var(--muted,#718096);font-size:10px}
+.saved-receipt-item button{flex:none;min-height:34px;padding:7px 10px;font-size:10px}
+@media(max-width:520px){.saved-receipt-item{align-items:flex-start;flex-wrap:wrap}.saved-receipt-item button{margin-left:47px}.receipt-preview-wrap{align-items:flex-start}}
