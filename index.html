@@ -230,7 +230,7 @@
         <div class="transactions-layout">
           <article class="panel expense-list-panel">
             <div class="list-toolbar"><div><h3>Recent expenses</h3><p id="visible-count">0 entries</p></div><div class="filters"><input id="search-input" type="search" placeholder="Search expenses…" aria-label="Search expenses"><select id="category-filter" aria-label="Filter by category"><option value="all">All categories</option></select></div></div>
-            <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>CATEGORY</th><th>DATE</th><th class="amount-col">AMOUNT</th><th></th></tr></thead><tbody id="expense-rows"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">＋</div><strong>No expenses yet</strong><p>Add your first expense to get started.</p></div></td></tr></tbody></table></div><div class="table-scroll-hint" aria-hidden="true">↔ Swipe or scroll sideways to see all columns</div>
           </article>
 
         </div>
@@ -250,6 +250,18 @@
           <h3 id="saved-bill-delete-title">Delete saved bill?</h3>
           <p id="saved-bill-delete-description">This removes the original bill photo from Saved Bills. Your expense and amount will remain in Transactions.</p>
           <div class="saved-bill-modal-actions"><button type="button" id="saved-bill-delete-cancel">Cancel</button><button type="button" id="saved-bill-delete-ok">OK</button></div>
+        </section>
+      </div>
+      <div class="saved-bill-modal" id="expense-delete-modal" hidden>
+        <section class="saved-bill-modal-card" role="dialog" aria-modal="true" aria-labelledby="expense-delete-title" aria-describedby="expense-delete-description">
+          <div class="saved-bill-modal-icon" aria-hidden="true">!</div><h3 id="expense-delete-title">Delete expense?</h3><p id="expense-delete-description">Are you sure you want to delete this expense?</p>
+          <div class="saved-bill-modal-actions"><button type="button" id="expense-delete-cancel">Cancel</button><button type="button" id="expense-delete-ok">Delete expense</button></div>
+        </section>
+      </div>
+      <div class="saved-bill-modal" id="expense-detail-modal" hidden>
+        <section class="saved-bill-modal-card expense-detail-card" role="dialog" aria-modal="true" aria-labelledby="expense-detail-title">
+          <h3 id="expense-detail-title">Expense details</h3><div id="expense-detail-content"></div>
+          <div class="saved-bill-modal-actions"><button type="button" id="expense-detail-close">Close</button></div>
         </section>
       </div>
       <section id="settings" class="settings-section" hidden>
