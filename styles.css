@@ -1075,3 +1075,6 @@ body[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb{background:linear-g
 body[data-theme="dark"] .expense-detail-grid>div{background:#263247;border-color:#3b4963}
 body[data-theme="dark"] .expense-detail-grid strong,body[data-theme="dark"] .expense-detail-note p{color:#f0f4ff}
 @media(max-width:520px){.table-scroll-hint{font-size:9px;padding:8px 10px}.expense-detail-grid{grid-template-columns:1fr}.expense-detail-note{grid-column:auto}}
+
+#expense-delete-ok{border-color:#d94848!important;background:#d94848!important;color:#fff!important}
+#expense-delete-ok:hover{background:#bd3030!important}
