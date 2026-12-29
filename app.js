@@ -329,7 +329,7 @@ $("apply-receipt-crop-btn").addEventListener("click", () => {
     receiptCroppedFile = new File([blob], name, { type: "image/jpeg", lastModified: Date.now() });
     showReceiptPreview(receiptCroppedFile);
     $("receipt-file-name").textContent = name + " · cropped for reading";
-    setScanStatus("Cropped view ready. OCR/QR reading will use this crop; the original bill photo will still be saved in Saved Bills.");
+    setScanStatus("Cropped image is ready. OCR, QR reading, and Saved Bills will use this cropped image.");
     closeReceiptCropper();
   }, "image/jpeg", 0.92);
 });
@@ -614,7 +614,7 @@ function validate(values) {
 function resetForm() {
   scanFieldSnapshot = null;
   form.reset(); editingId=null; $("expense-id").value=""; $("expense-date").value=todayISO();
-  $("receipt-image").value = ""; $("receipt-file-name").textContent = ""; $("receipt-file-row").hidden = true; clearReceiptPreview();
+  $("receipt-image").value = ""; receiptOriginalFile = null; receiptCroppedFile = null; $("receipt-file-name").textContent = ""; $("receipt-file-row").hidden = true; clearReceiptPreview();
   $("form-title").textContent="Add an expense"; $("save-expense").textContent="Save expense"; $("cancel-edit").style.display="none"; clearErrors();
 }
 function startEdit(id) {
@@ -646,7 +646,7 @@ form.addEventListener("submit",async event=>{
   event.preventDefault();
   const values={title:$("expense-title").value.trim(),amount:Number($("expense-amount").value),date:$("expense-date").value,category:$("expense-category").value,note:$("expense-note").value.trim()};
   if(!validate(values)){showToast("Please fix the highlighted fields.",true);return;}
-  const selectedReceipt = receiptOriginalFile || $("receipt-image").files?.[0] || null;
+  const selectedReceipt = receiptCroppedFile || receiptOriginalFile || $("receipt-image").files?.[0] || null;
   if (selectedReceipt && !currentUser) { showToast("Sign in before saving an original bill to your private Saved Bills folder.", true); return; }
   if(editingId){
     const index=expenses.findIndex(item=>item.id===editingId);
