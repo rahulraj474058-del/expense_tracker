@@ -1251,3 +1251,62 @@ body[data-theme="dark"] .scan-status.complete{
   border-color:#28634e;
   border-left-color:#4ade80;
 }
+
+
+/* Additional PocketTrack colour themes: Forest, Cosmic, Starlight and Sunset. */
+body[data-theme="forest"]{
+  --ink:#18372d;--muted:#668477;--line:#d6e7dc;--paper:#eff7f1;--white:#fbfffc;
+  --purple:#25845d;--purple-dark:#176b49;--shadow:0 10px 28px rgba(25,83,56,.08);
+  background:var(--paper);color:var(--ink)
+}
+body[data-theme="forest"] .sidebar,body[data-theme="forest"] .stat-card:not(.primary-stat),body[data-theme="forest"] .panel,body[data-theme="forest"] .sidebar-theme-card{background:#fbfffc;border-color:var(--line)}
+body[data-theme="forest"] .nav-link.active{background:#dff2e6;color:#176b49}
+body[data-theme="forest"] .primary-stat{background:linear-gradient(135deg,#176b49,#39a879);border-color:#25845d}
+body[data-theme="forest"] .stat-symbol,body[data-theme="forest"] .stat-icon,body[data-theme="forest"] .expense-symbol,body[data-theme="forest"] .api-orb{background:#e3f4e9;color:#19724e}
+body[data-theme="forest"] .bar-fill{background:linear-gradient(90deg,#25845d,#76bd83)}
+body[data-theme="forest"] .form-panel input,body[data-theme="forest"] .form-panel select,body[data-theme="forest"] .form-panel textarea,body[data-theme="forest"] .filters input,body[data-theme="forest"] .filters select{background:#f7fcf8;color:var(--ink);border-color:var(--line)}
+body[data-theme="forest"] #dashboard>.section-heading{background:radial-gradient(circle at 90% 10%,#d9f2df,transparent 38%),linear-gradient(120deg,#fbfffc,#eaf6ee);border-color:var(--line)}
+body[data-theme="forest"] .scan-status{background:#e4f5e9;color:#174b34!important;border-color:#b8dfc5;border-left-color:#25845d}
+
+body[data-theme="cosmic"]{
+  --ink:#e9e8ff;--muted:#a7a3d0;--line:#39345f;--paper:#111027;--white:#191638;
+  --purple:#a78bfa;--purple-dark:#8b5cf6;--shadow:0 12px 32px rgba(0,0,0,.24);
+  background:radial-gradient(circle at 85% 5%,#302052 0,transparent 30%),var(--paper);color:var(--ink)
+}
+body[data-theme="cosmic"] .sidebar,body[data-theme="cosmic"] .stat-card:not(.primary-stat),body[data-theme="cosmic"] .panel,body[data-theme="cosmic"] .sidebar-theme-card{background:linear-gradient(145deg,#211b43,#171431);border-color:var(--line);color:var(--ink)}
+body[data-theme="cosmic"] .nav-link{color:#bcb6df}
+body[data-theme="cosmic"] .nav-link.active{background:#38275e;color:#e5d5ff}
+body[data-theme="cosmic"] .primary-stat{background:linear-gradient(135deg,#5b3c9c,#9b5de5);border-color:#7950c7}
+body[data-theme="cosmic"] .stat-symbol,body[data-theme="cosmic"] .stat-icon,body[data-theme="cosmic"] .expense-symbol,body[data-theme="cosmic"] .api-orb{background:#302653;color:#d8c5ff}
+body[data-theme="cosmic"] .form-panel input,body[data-theme="cosmic"] .form-panel select,body[data-theme="cosmic"] .form-panel textarea,body[data-theme="cosmic"] .filters input,body[data-theme="cosmic"] .filters select,body[data-theme="cosmic"] .month-control input{background:#15132f;color:#f0edff;border-color:#484071}
+body[data-theme="cosmic"] th{background:#211b43;color:#bdb6e0;border-color:#39345f}
+body[data-theme="cosmic"] td{color:#c8c3e5;border-color:#332d55}
+body[data-theme="cosmic"] .category-chip{background:#302653;color:#ded4ff}
+body[data-theme="cosmic"] #dashboard>.section-heading{background:radial-gradient(circle at 85% 10%,rgba(176,130,255,.24),transparent 36%),linear-gradient(120deg,#211b43,#171431);border-color:var(--line)}
+body[data-theme="cosmic"] .scan-status{background:#282044;color:#f0e7ff!important;border-color:#554078;border-left-color:#c084fc}
+
+body[data-theme="starlight"]{
+  --ink:#26344c;--muted:#7586a0;--line:#dce5f2;--paper:#f1f5fc;--white:#fff;
+  --purple:#5578c9;--purple-dark:#3e5eaa;--shadow:0 10px 28px rgba(46,70,115,.08);
+  background:radial-gradient(circle at 90% 3%,#e4eaff 0,transparent 30%),var(--paper);color:var(--ink)
+}
+body[data-theme="starlight"] .sidebar,body[data-theme="starlight"] .stat-card:not(.primary-stat),body[data-theme="starlight"] .panel,body[data-theme="starlight"] .sidebar-theme-card{background:#fff;border-color:var(--line)}
+body[data-theme="starlight"] .nav-link.active{background:#e8edff;color:#405fae}
+body[data-theme="starlight"] .primary-stat{background:linear-gradient(135deg,#405fae,#829ce8);border-color:#5578c9}
+body[data-theme="starlight"] .stat-symbol,body[data-theme="starlight"] .stat-icon,body[data-theme="starlight"] .expense-symbol,body[data-theme="starlight"] .api-orb{background:#e9efff;color:#4868b8}
+body[data-theme="starlight"] .form-panel input,body[data-theme="starlight"] .form-panel select,body[data-theme="starlight"] .form-panel textarea,body[data-theme="starlight"] .filters input,body[data-theme="starlight"] .filters select{background:#fbfcff;color:var(--ink);border-color:var(--line)}
+body[data-theme="starlight"] #dashboard>.section-heading{background:radial-gradient(circle at 86% 10%,#e2e9ff,transparent 38%),linear-gradient(120deg,#fff,#eef3ff);border-color:var(--line)}
+body[data-theme="starlight"] .scan-status{background:#edf2ff;color:#263f79!important;border-color:#cad7ff;border-left-color:#5578c9}
+
+body[data-theme="sunset"]{
+  --ink:#493047;--muted:#92788a;--line:#f0dce4;--paper:#fff4f1;--white:#fffdfc;
+  --purple:#d66b73;--purple-dark:#b94f62;--shadow:0 10px 28px rgba(137,68,82,.08);
+  background:var(--paper);color:var(--ink)
+}
+body[data-theme="sunset"] .sidebar,body[data-theme="sunset"] .stat-card:not(.primary-stat),body[data-theme="sunset"] .panel,body[data-theme="sunset"] .sidebar-theme-card{background:#fffdfc;border-color:var(--line)}
+body[data-theme="sunset"] .nav-link.active{background:#ffe5e3;color:#b94f62}
+body[data-theme="sunset"] .primary-stat{background:linear-gradient(135deg,#c45c73,#ee9a73);border-color:#d66b73}
+body[data-theme="sunset"] .stat-symbol,body[data-theme="sunset"] .stat-icon,body[data-theme="sunset"] .expense-symbol,body[data-theme="sunset"] .api-orb{background:#fff0ed;color:#c45c73}
+body[data-theme="sunset"] .form-panel input,body[data-theme="sunset"] .form-panel select,body[data-theme="sunset"] .form-panel textarea,body[data-theme="sunset"] .filters input,body[data-theme="sunset"] .filters select{background:#fffaf8;color:var(--ink);border-color:var(--line)}
+body[data-theme="sunset"] #dashboard>.section-heading{background:radial-gradient(circle at 88% 10%,#ffe1d6,transparent 38%),linear-gradient(120deg,#fffdfc,#fff0ec);border-color:var(--line)}
+body[data-theme="sunset"] .scan-status{background:#fff0eb;color:#783d4b!important;border-color:#f4c9bf;border-left-color:#d66b73}
