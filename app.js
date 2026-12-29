@@ -52,6 +52,10 @@ if (HANDWRITING_OCR_ENDPOINT && $('handwriting-ocr-optin-row')) {
 const scanFieldIds = ["expense-title", "expense-amount", "expense-date", "expense-category", "expense-note"];
 let scanFieldSnapshot = null;
 let receiptPreviewUrl = null;
+let receiptOriginalFile = null;
+let receiptCroppedFile = null;
+let receiptCropper = null;
+let cropImageUrl = null;
 function showReceiptPreview(file) {
   const image = $("receipt-preview");
   if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
@@ -244,7 +248,7 @@ function scoreReceiptOcrResult(text, confidence) {
   return confidence + Math.min(useful, 600) * 0.035 + Math.min(lines, 30) * 0.18 - replacementMarks * 3;
 }
 async function getSelectedScanImage() {
-  const file = $("receipt-image").files?.[0];
+  const file = receiptCroppedFile || receiptOriginalFile || $("receipt-image").files?.[0];
   if (!file) throw new Error("Use Camera or Upload first, then choose Read receipt or Read QR image.");
   if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
   if (file.size > 12 * 1024 * 1024) throw new Error("Please choose an image smaller than 12 MB.");
@@ -262,6 +266,8 @@ $("upload-receipt-btn").addEventListener("click", () => openReceiptPicker(false)
 function clearReceiptImage(message = "Selected receipt image removed. Choose Camera or Upload to add another image.") {
   restoreScanFieldSnapshot();
   $("receipt-image").value = "";
+  receiptOriginalFile = null;
+  receiptCroppedFile = null;
   $("receipt-file-name").textContent = "";
   clearReceiptPreview();
   $("receipt-file-row").hidden = true;
@@ -270,6 +276,8 @@ function clearReceiptImage(message = "Selected receipt image removed. Choose Cam
 $("receipt-image").addEventListener("change", () => {
   const file = $("receipt-image").files?.[0];
   if (file) {
+    receiptOriginalFile = file;
+    receiptCroppedFile = null;
     $("receipt-file-name").textContent = file.name;
     showReceiptPreview(file);
     $("receipt-file-row").hidden = false;
@@ -279,6 +287,53 @@ $("receipt-image").addEventListener("change", () => {
   }
 });
 $("clear-receipt-image-btn").addEventListener("click", () => clearReceiptImage());
+
+async function openReceiptCropper() {
+  const sourceFile = receiptCroppedFile || receiptOriginalFile || $("receipt-image").files?.[0];
+  if (!sourceFile) { showToast("Choose a bill photo first.", true); return; }
+  try {
+    const { default: Cropper } = await import("https://esm.sh/cropperjs@1.6.2");
+    const modal = $("receipt-crop-modal");
+    const image = $("receipt-crop-image");
+    if (receiptCropper) { receiptCropper.destroy(); receiptCropper = null; }
+    if (cropImageUrl) URL.revokeObjectURL(cropImageUrl);
+    cropImageUrl = URL.createObjectURL(sourceFile);
+    image.src = cropImageUrl;
+    modal.hidden = false;
+    receiptCropper = new Cropper(image, {
+      viewMode: 1, dragMode: "crop", autoCropArea: 0.9,
+      responsive: true, background: false, movable: true,
+      zoomable: true, rotatable: true, scalable: false,
+      guides: true, center: true, highlight: true
+    });
+  } catch (error) {
+    showToast("Crop tool could not load. Check your internet connection and try again.", true);
+  }
+}
+function closeReceiptCropper() {
+  if (receiptCropper) { receiptCropper.destroy(); receiptCropper = null; }
+  if (cropImageUrl) { URL.revokeObjectURL(cropImageUrl); cropImageUrl = null; }
+  $("receipt-crop-modal").hidden = true;
+}
+$("crop-receipt-btn").addEventListener("click", openReceiptCropper);
+$("cancel-receipt-crop-btn").addEventListener("click", closeReceiptCropper);
+$("cancel-receipt-crop-btn-bottom").addEventListener("click", closeReceiptCropper);
+$("apply-receipt-crop-btn").addEventListener("click", () => {
+  if (!receiptCropper) return;
+  const canvas = receiptCropper.getCroppedCanvas({ maxWidth: 3000, maxHeight: 3000, imageSmoothingQuality: "high" });
+  if (!canvas) { showToast("Could not crop this image. Please try again.", true); return; }
+  canvas.toBlob(blob => {
+    if (!blob) { showToast("Could not create the cropped image.", true); return; }
+    const original = receiptOriginalFile || $("receipt-image").files?.[0];
+    const name = (original?.name || "bill.jpg").replace(/\.[^.]+$/, "") + "-cropped.jpg";
+    receiptCroppedFile = new File([blob], name, { type: "image/jpeg", lastModified: Date.now() });
+    showReceiptPreview(receiptCroppedFile);
+    $("receipt-file-name").textContent = name + " · cropped for reading";
+    setScanStatus("Cropped view ready. OCR/QR reading will use this crop; the original bill photo will still be saved in Saved Bills.");
+    closeReceiptCropper();
+  }, "image/jpeg", 0.92);
+});
+
 $("scan-receipt-btn").addEventListener("click", async () => {
   const button = $("scan-receipt-btn");
   button.disabled = true;
@@ -599,7 +654,7 @@ form.addEventListener("submit",async event=>{
   event.preventDefault();
   const values={title:$("expense-title").value.trim(),amount:Number($("expense-amount").value),date:$("expense-date").value,category:$("expense-category").value,note:$("expense-note").value.trim()};
   if(!validate(values)){showToast("Please fix the highlighted fields.",true);return;}
-  const selectedReceipt = $("receipt-image").files?.[0] || null;
+  const selectedReceipt = receiptOriginalFile || $("receipt-image").files?.[0] || null;
   if (selectedReceipt && !currentUser) { showToast("Sign in before saving an original bill to your private Saved Bills folder.", true); return; }
   if(editingId){
     const index=expenses.findIndex(item=>item.id===editingId);
