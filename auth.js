@@ -96,26 +96,25 @@ export function initAuth({ onLogin, onLogout }) {
     }
   });
 
-  document.getElementById("google-signin").addEventListener("click", async () => {
-    const button = document.getElementById("google-signin");
-    button.disabled = true;
+  const googleButton = document.getElementById("google-signin");
+  googleButton.addEventListener("click", async event => {
+    event.preventDefault();
+    if (googleButton.disabled) return;
+    googleButton.disabled = true;
     showMessage("Opening Google sign-in…");
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: `${window.location.origin}/`,
-          queryParams: { prompt: "select_account" },
-          skipBrowserRedirect: true
+          queryParams: { prompt: "select_account" }
         }
       });
       if (error) throw error;
-      if (!data?.url) throw new Error("Google sign-in is not enabled yet. Please try email login for now.");
-      window.location.assign(data.url);
+      // Supabase handles the browser redirect automatically.
     } catch (error) {
-      const detail = error.message || "Google sign-in could not start. Please try again.";
-      showMessage(detail, true);
-      button.disabled = false;
+      showMessage(error.message || "Google sign-in could not start. Please try again.", true);
+      googleButton.disabled = false;
     }
   });
 
