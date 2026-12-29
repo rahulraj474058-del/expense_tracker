@@ -345,69 +345,28 @@ $("scan-receipt-btn").addEventListener("click", async () => {
       receiptOcrWorker = await createWorker("eng+hin");
     }
     const imageVariants = await prepareReceiptImageVariants(file);
-    let bestResult = null;
-    const attempts = [
-      { image: 0, mode: "6" },
-      { image: 0, mode: "11" },
-      { image: 1, mode: "6" },
-      { image: 2, mode: "6" }
-    ];
-    for (let index = 0; index < attempts.length; index++) {
-      const config = attempts[index];
-      setScanStatus("Reading receipt text… attempt " + (index + 1) + " of " + attempts.length + ".", false, false, true);
-      await receiptOcrWorker.setParameters({
-        tessedit_pageseg_mode: config.mode,
-        preserve_interword_spaces: "1"
-      });
-      const attempt = await receiptOcrWorker.recognize(imageVariants[config.image]);
-      const text = String(attempt.data.text || "").trim();
-      const confidence = Number(attempt.data.confidence) || 0;
-      const score = scoreReceiptOcrResult(text, confidence);
-      if (text && (!bestResult || score > bestResult.score)) {
-        bestResult = { text, score, confidence, mode: config.mode, variant: config.image };
-      }
-
-      // Stop early when the first result is already strong and contains enough receipt text.
-      // Keep the remaining preprocessing/PSM attempts as fallbacks for difficult images.
-      const usefulCharacters = (text.match(/[A-Za-z0-9\u0900-\u097F]/g) || []).length;
-      const nonEmptyLines = text.split(/\r?\n/).filter(line => line.trim()).length;
-      if (confidence >= 76 && usefulCharacters >= 45 && (nonEmptyLines >= 2 || usefulCharacters >= 90)) {
-        break;
-      }
-    }
-    const tesseractText = bestResult?.text || '';
-    let handwritingText = '';
-    let handwritingError = '';
-    try {
-      handwritingText = await tryHindiHandwritingOcr(file);
-    } catch (error) {
-      handwritingError = error.message || 'Handwriting OCR unavailable.';
-    }
-    const useHandwritingResult = Boolean(handwritingText && /[\u0900-\u097F]/.test(handwritingText));
-    const rawText = useHandwritingResult ? handwritingText : tesseractText;
-    if (!rawText.trim()) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
+    setScanStatus("Reading receipt text…", false, false, true);
+    await receiptOcrWorker.setParameters({
+      tessedit_pageseg_mode: "6",
+      preserve_interword_spaces: "1"
+    });
+    const recognition = await receiptOcrWorker.recognize(imageVariants[0]);
+    const tesseractText = String(recognition.data.text || "").trim();
+    const confidence = Number(recognition.data.confidence) || 0;
+    const bestResult = { text: tesseractText, confidence };
+    const rawText = tesseractText;
+    if (!rawText) throw new Error('No readable text found. Try a clearer, well-lit image with the full receipt visible.');
     captureScanFieldSnapshot();
-    const tesseractFields = inferReceiptFields(tesseractText);
-    const handwritingFields = handwritingText ? inferReceiptFields(handwritingText) : {};
-    const fields = {
-      title: handwritingFields.title || tesseractFields.title,
-      amount: handwritingFields.amount || tesseractFields.amount,
-      date: handwritingFields.date || tesseractFields.date,
-      category: handwritingFields.category && handwritingFields.category !== "Other"
-        ? handwritingFields.category
-        : tesseractFields.category
-    };
+    const fields = inferReceiptFields(tesseractText);
     if (fields.title) $("expense-title").value = fields.title.slice(0,60);
     if (fields.amount) $("expense-amount").value = fields.amount;
     if (fields.date && fields.date <= todayISO()) $("expense-date").value = fields.date;
     $("expense-category").value = fields.category;
     $("expense-note").value = ("OCR: " + rawText.replace(/\s+/g," ").trim()).slice(0,140);
     const found = [fields.title && "name", fields.amount && "amount", fields.date && "date"].filter(Boolean);
-    const confidenceNote = useHandwritingResult
-      ? 'Hindi handwriting model result selected; verify every field.'
-      : handwritingError
-        ? 'Handwriting model unavailable; standard OCR fallback used. ' + (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low.')
-        : (bestResult?.confidence >= 75 ? 'Recognition confidence looks reasonable.' : 'Recognition confidence is low, so check the text carefully.');
+    const confidenceNote = bestResult.confidence >= 75
+      ? 'Recognition confidence looks reasonable.'
+      : 'Recognition confidence is low, so check the text carefully.';
     setScanStatus(found.length ? 'Read ' + found.join(', ') + '. ' + confidenceNote + ' Please review every field; OCR can make mistakes.' : 'Text was read, but key fields need manual entry. ' + confidenceNote + ' Please review the note.', false, true);
   } catch (error) {
     setScanStatus(error.message || "Receipt scan failed. Please try another image.", true);
