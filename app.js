@@ -82,7 +82,7 @@ async function openSavedReceipt(path) {
   }
   const { data, error } = await supabase.storage.from("receipt-images").createSignedUrl(path, 60);
   if (error || !data?.signedUrl) { showToast("Could not open the saved bill: " + (error?.message || "Please try again."), true); return; }
-  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  window.location.assign(data.signedUrl);
 }
 function captureScanFieldSnapshot() {
   scanFieldSnapshot = Object.fromEntries(scanFieldIds.map(id => [id, $(id).value]));
@@ -603,6 +603,10 @@ $("expense-rows").addEventListener("click",async event=>{
   if(button.dataset.action==="delete"){
     const item=expenses.find(expense=>expense.id===id); if(!item)return;
     if(!confirm(`Delete “${item.title}”? This cannot be undone.`))return;
+    if (currentUser && item.receiptPath) {
+      const { error: receiptDeleteError } = await supabase.storage.from("receipt-images").remove([item.receiptPath]);
+      if (receiptDeleteError) showToast("Expense will be deleted, but its saved bill could not be removed: " + receiptDeleteError.message, true);
+    }
     expenses=expenses.filter(expense=>expense.id!==id); persist(); render();
     if(editingId===id)resetForm();
     if(currentUser){try{await syncCloudExpenses(supabase, expenses, currentUser.id);showToast("Expense deleted and synced.");}catch(error){showToast("Deleted locally; cloud sync failed: "+error.message,true);}}
