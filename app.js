@@ -925,7 +925,8 @@ $("apply-profile-crop-btn").addEventListener("click",()=>{
 $("profile-photo-input").addEventListener("change",()=>{
   profileCroppedFile=null;
   const file=$("profile-photo-input").files?.[0];
-  if(file){$("profile-photo-status").className="profile-photo-status";$("profile-photo-status").textContent="Photo selected. Crop it to adjust the framing, then upload.";}
+   $("profile-photo-actions").hidden=!file;
+  if(file){$("profile-photo-status").className="profile-photo-status";$("profile-photo-status").textContent="Photo selected. Crop it to adjust the framing, then upload.";}else{$("profile-photo-status").textContent="";}
 });
 $("upload-profile-photo").addEventListener("click",async()=>{
   const file=profileCroppedFile||$("profile-photo-input").files?.[0];
@@ -945,6 +946,9 @@ $("upload-profile-photo").addEventListener("click",async()=>{
     if(updateError)throw updateError;
     const {data:sessionData}=await supabase.auth.getUser();
     await refreshProfileAvatar(sessionData.user||currentUser);
+    $("profile-photo-input").value="";
+    $("profile-photo-actions").hidden=true;
+    profileCroppedFile=null;
     status.textContent="Profile photo saved to your account.";
   }catch(error){status.textContent=error.message||"Photo upload failed.";status.classList.add("error");}
   finally{button.disabled=false;}
