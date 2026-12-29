@@ -836,19 +836,17 @@ $("delete-account-btn").addEventListener("click",async()=>{
   }
 });
 
-// Keep navigation in-app for dashboard sections and show Settings on request.
+// Keep dashboard sections and the Saved Bills vault in-app.
 document.querySelectorAll('.sidebar a[href^="#"]').forEach(link=>link.addEventListener("click",()=>{
   const target=link.getAttribute("href").slice(1);
-  if(target==="settings"){
-    $("settings").hidden=false;
-    $("dashboard").hidden=true;
-    $("expenses").hidden=true;
-    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
-  }else{
-    $("settings").hidden=true;
-    $("dashboard").hidden=false;
-    $("expenses").hidden=false;
-    document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+  const isSettings=target==="settings";
+  const isSavedBills=target==="saved-bills";
+  $("settings").hidden=!isSettings;
+  $("saved-bills").hidden=!isSavedBills;
+  $("dashboard").hidden=isSettings||isSavedBills;
+  $("expenses").hidden=isSettings||isSavedBills;
+  document.querySelectorAll(".sidebar .nav-link").forEach(item=>item.classList.toggle("active",item===link));
+  if(!isSettings&&!isSavedBills){
     document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }));
