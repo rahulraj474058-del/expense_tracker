@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PocketTrack</string>
+    <string name="title_activity_main">PocketTrack</string>
+    <string name="package_name">com.pockettrack.app</string>
+    <string name="custom_url_scheme">com.pockettrack.app</string>
+</resources>

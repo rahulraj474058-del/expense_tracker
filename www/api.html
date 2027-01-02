@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6558d3">
+<meta name="description" content="Learn how PocketTrack uses APIs for account access, cloud sync and demo connectivity checks.">
+<title>API Overview | PocketTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{color:#20283b;background:#f5f6fc;margin:0;font:16px/1.7 DM Sans,sans-serif}.wrap{max-width:900px;margin:42px auto;padding:0 20px}.top{justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;display:flex}.brand{color:#5144bd;font:800 22px Manrope,sans-serif;text-decoration:none}.back{color:#5144bd;font-weight:700;text-decoration:none}.card{background:#fff;border:1px solid #e4e6f0;border-radius:20px;padding:clamp(22px,5vw,44px);box-shadow:0 12px 36px #2222440c}h1,h2{font-family:Manrope,sans-serif;line-height:1.25}h1{margin:0 0 8px;font-size:clamp(28px,5vw,38px)}h2{margin:28px 0 8px;font-size:19px}.muted{color:#69738a;font-size:14px}.notice{background:#f1efff;border-left:4px solid #6558d3;border-radius:8px;margin:22px 0;padding:12px 16px}a{color:#5144bd}.api-item{border:1px solid #e7e8f1;border-radius:13px;margin:12px 0;padding:16px}.api-item h3{margin:0 0 5px;font:700 15px Manrope}.api-item p{color:#69738a;margin:0;font-size:14px}code{overflow-wrap:anywhere;background:#f1f2f8;border-radius:5px;padding:2px 6px;font-size:.9em}footer{color:#7b8293;text-align:center;margin:22px 0;font-size:13px}@media (width<=600px){.wrap{margin:22px auto}.top{align-items:flex-start}.api-item{padding:13px}}</style>
+</head>
+<body><main class="wrap">
+<nav class="top"><a class="brand" href="index.html">PocketTrack</a><a class="back" href="index.html">← Back to app</a></nav>
+<article class="card">
+<h1>API Overview</h1>
+<p class="muted">Effective date: 28 December 2026 · Last updated: 28 December 2026</p>
+<p>This page explains, in plain language, how PocketTrack connects to online services to support sign-in and optional cloud features.</p>
+<div class="notice"><strong>For users:</strong> You do not need to create an API key or configure an API to use PocketTrack. API credentials and server secrets are managed by the service and must never be shared in chat, screenshots or support messages.</div>
+<h2>Services used by PocketTrack</h2>
+<section class="api-item"><h3>Supabase Auth API</h3><p>Handles account registration, sign-in, session management and account-related authentication. Your password should only be entered in PocketTrack's secure sign-in interface.</p></section>
+<section class="api-item"><h3>Supabase Database API</h3><p>Supports cloud-backed app data such as expenses and monthly budgets for signed-in users. Access is intended to be controlled by database security policies.</p></section>
+<section class="api-item"><h3>Supabase Storage API</h3><p>Supports profile-photo uploads and retrieval using the app's configured private storage bucket.</p></section>
+<section class="api-item"><h3>Demo connectivity API</h3><p>The dashboard includes a sample API connectivity check using JSONPlaceholder. It is a demonstration/test service only; it is not the API that stores your PocketTrack expenses.</p></section>
+<h2>Is there a public developer API?</h2>
+<p>PocketTrack does not currently provide a documented public developer API or personal API tokens for third-party integrations. The service endpoints used internally by the app are not an invitation to make direct requests or bypass the app's access controls.</p>
+<h2>Privacy and safety</h2>
+<ul><li>Never share passwords, OTPs, access tokens, private keys or service-role keys.</li><li>Do not place secret keys in browser code, public repositories or screenshots.</li><li>Only use PocketTrack through the official app interface.</li><li>Do not submit card PINs, banking passwords or other highly sensitive banking credentials as expense notes.</li></ul>
+<h2>Questions</h2><p>For general questions, contact <a href="mailto:pockettrack.support@gmail.com">pockettrack.support@gmail.com</a>. Do not include credentials or secret keys in support requests.</p>
+</article><footer>© 2026 PocketTrack. All Rights Reserved. · <a href="mailto:pockettrack.support@gmail.com">Contact support</a></footer>
+</main></body></html>
